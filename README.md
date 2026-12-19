@@ -1,5 +1,11 @@
 # TinyPost
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/xyztony999/TinyPost/actions/workflows/ci.yml/badge.svg)](https://github.com/xyztony999/TinyPost/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/xyztony999/TinyPost?display_name=tag)](https://github.com/xyztony999/TinyPost/releases/latest)
+
+> 发版规则见 [RELEASING.md](RELEASING.md)，参与贡献见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
 轻量本地 API 客户端：不上云、可内网离线使用，数据存本机 SQLite。Windows 端使用 **WinUI 3**、Linux 端使用 **Avalonia UI**，双端共享 .NET 核心库并兼容 v0.2.0 的 SQLite 数据库与便携备份格式。
 
 > 原 Electron 客户端已于 2026-12-19 由双端原生客户端取代并退役（`src/` 保留为行为参考，不再进入构建链）。
