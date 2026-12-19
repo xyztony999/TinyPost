@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "版本号（如 0.1.0），留空则读取 package.json"
+        description: "版本号（如 0.3.0），留空则读取 package.json"
         required: false
         type: string
 
@@ -18,161 +18,154 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  typecheck:
+  version:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: "22"
-          cache: npm
-      - name: Upgrade npm (optional deps fix)
-        run: npm install -g npm@11
-      - run: npm ci
-      - run: npm run typecheck
+      - id: version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.version }}" ]; then
+            VER="${{ github.event.inputs.version }}"
+          elif [ "${{ github.ref_type }}" = "tag" ]; then
+            VER="${GITHUB_REF_NAME#v}"
+          else
+            VER=$(python3 -c "import json;print(json.load(open('package.json', encoding='utf-8'))['version'])")
+          fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VER" >> "$GITHUB_OUTPUT"
 
-  build-windows:
-    needs: typecheck
+  verify:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-dotnet@v4
         with:
-          node-version: "22"
-          cache: npm
-      - name: Upgrade npm (optional deps fix)
-        run: npm install -g npm@11
-      - run: npm ci
-      - name: Build Windows x64
+          dotnet-version: "8.0.x"
+      - name: Core 构建与测试
         run: |
-          npm run build
-          npx electron-builder --win --x64 --publish never
+          dotnet build dotnet/Core/TinyPost.Core.sln --nologo
+          dotnet test dotnet/Core/TinyPost.Core.sln --nologo --no-build
+      - name: Clients 构建与测试（WinUI 3 + Avalonia）
+        run: |
+          dotnet build dotnet/Clients/TinyPost.Clients.sln --nologo
+          dotnet test dotnet/Clients/TinyPost.Clients.sln --nologo --no-build
+
+  package-windows:
+    needs: [version, verify]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安装 NSIS（如缺失）
+        shell: pwsh
+        run: |
+          $candidates = @(
+            "${env:ProgramFiles(x86)}\NSIS\makensis.exe",
+            "$env:ProgramFiles\NSIS\makensis.exe"
+          )
+          if (-not ($candidates | Where-Object { $_ -and (Test-Path $_) })) {
+            choco install nsis -y --no-progress
+          }
+          $fromPath = Get-Command makensis -ErrorAction SilentlyContinue | ForEach-Object { $_.Source }
+          $nsis = ($candidates + @($fromPath)) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+          if (-not $nsis) { throw "未找到 makensis.exe" }
+          "MAKENSIS=$nsis" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Output "MAKENSIS=$nsis"
+      - name: 打包 Windows 安装包与便携包
+        run: python scripts/package-release.py --version ${{ needs.version.outputs.version }} --targets win-x64 --skip-verify
       - uses: actions/upload-artifact@v5
         with:
           name: windows-x64
           path: |
-            dist-installer/*.exe
-            dist-installer/*Setup*.exe
-          if-no-files-found: warn
-          retention-days: 7
+            dist-installer/TinyPost-*-win-x64-setup.exe
+            dist-installer/TinyPost-*-win-x64-portable.zip
+          retention-days: 14
 
-  build-linux-arm64:
-    needs: typecheck
+  package-linux:
+    needs: [version, verify]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-dotnet@v4
         with:
-          node-version: "22"
-          cache: npm
-      - name: Upgrade npm (optional deps fix)
-        run: npm install -g npm@11
-      - run: npm ci
-      - name: Build AppImage (arm64)
-        run: |
-          npm run build
-          npx electron-builder --linux AppImage --arm64 --publish never
-      - uses: actions/upload-artifact@v5
+          dotnet-version: "8.0.x"
+      - uses: actions/setup-python@v5
         with:
-          name: appimage-arm64
-          path: dist-installer/*.AppImage
-          retention-days: 7
-      - uses: actions/upload-artifact@v5
-        with:
-          name: unpacked-arm64
-          path: dist-installer/linux-arm64-unpacked
-          retention-days: 7
-
-  deb-arm64:
-    needs: build-linux-arm64
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
-        with:
-          name: unpacked-arm64
-          path: dist-installer/linux-arm64-unpacked/
-      - name: Restore executable bits
-        run: |
-          find dist-installer/linux-arm64-unpacked -maxdepth 2 -type f | while read -r f; do
-            if head -c 4 "$f" 2>/dev/null | grep -qP '^\x7fELF'; then
-              chmod +x "$f"
-            fi
-          done
-      - name: Build .deb
+          python-version: "3.12"
+      - name: 安装 rpmbuild（deb 工具系统自带）
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq dpkg-dev fakeroot
-          bash scripts/pack-deb.sh
+          sudo apt-get install -y -qq rpm
+      - name: 打包 Linux deb 与 rpm（arm64 / x64）
+        run: python3 scripts/package-release.py --version ${{ needs.version.outputs.version }} --targets linux-arm64,linux-x64 --skip-verify
       - uses: actions/upload-artifact@v5
         with:
-          name: deb-arm64
-          path: dist-installer/*.deb
-          retention-days: 7
+          name: linux-packages
+          path: |
+            dist-installer/*.deb
+            dist-installer/*.rpm
+          retention-days: 14
 
   release:
-    needs: [build-windows, build-linux-arm64, deb-arm64]
-    if: (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && !cancelled()
+    needs: [version, package-windows, package-linux]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
         with:
           name: windows-x64
           path: dist-installer/
-        continue-on-error: true
       - uses: actions/download-artifact@v5
         with:
-          name: appimage-arm64
+          name: linux-packages
           path: dist-installer/
-      - uses: actions/download-artifact@v5
-        with:
-          name: deb-arm64
-          path: dist-installer/
-        continue-on-error: true
-      - id: version
+      - name: 生成 SHA256SUMS
         run: |
-          VER=$(node -p "require('./package.json').version")
-          echo "version=$VER" >> "$GITHUB_OUTPUT"
-      - id: tag
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            VER="${{ github.event.inputs.version }}"
-            [ -z "$VER" ] && VER=$(node -p "require('./package.json').version")
-            echo "tag=v$VER" >> "$GITHUB_OUTPUT"
-            echo "name=v$VER" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
-            echo "name=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
-          fi
+          cd dist-installer
+          sha256sum TinyPost-*-win-x64-setup.exe TinyPost-*-win-x64-portable.zip *.deb *.rpm > SHA256SUMS.txt
+          cat SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.tag.outputs.tag }}
-          name: TinyPost ${{ steps.tag.outputs.name }}
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: TinyPost ${{ needs.version.outputs.tag }}
           body: |
-            ## TinyPost ${{ steps.tag.outputs.name }}
+            ## TinyPost ${{ needs.version.outputs.tag }}
 
-            轻量本地 API 客户端（Electron，适配内网 / 麒麟桌面）。
+            轻量本地 API 客户端（Windows / WinUI 3 + Linux / Avalonia UI，共享 .NET 核心库；数据仅存本机 SQLite，无云同步）。
+
+            完整变更记录见 [CHANGELOG.md](https://github.com/xyztony999/TinyPost/blob/master/CHANGELOG.md)。
 
             ### Windows x86_64
-            安装包见 Assets 中的 `.exe`
+            - 安装包：`TinyPost-${{ needs.version.outputs.version }}-win-x64-setup.exe`（用户级安装，无需管理员权限）
+            - 便携包：`TinyPost-${{ needs.version.outputs.version }}-win-x64-portable.zip`，解压后运行 `TinyPost\TinyPost.WinUI.exe`
 
-            ### 银河麒麟桌面 V10 SP3（arm64）
+            ### Linux — DEB
             ```bash
-            sudo dpkg -i tinypost_${{ steps.version.outputs.version }}_arm64.deb
-            ```
-            或：
-            ```bash
-            chmod +x TinyPost-*.AppImage
-            ./TinyPost-*.AppImage
+            sudo dpkg -i tinypost_${{ needs.version.outputs.version }}_arm64.deb   # 银河麒麟桌面 V10 SP3 arm64
+            sudo dpkg -i tinypost_${{ needs.version.outputs.version }}_amd64.deb  # 通用 Linux x64
             ```
 
-            数据仅存本机 SQLite，无云同步。
+            ### Linux — RPM
+            ```bash
+            sudo rpm -ivh tinypost-${{ needs.version.outputs.version }}-1.aarch64.rpm  # arm64
+            sudo rpm -ivh tinypost-${{ needs.version.outputs.version }}-1.x86_64.rpm   # x86_64
+            ```
+
+            校验：`sha256sum -c SHA256SUMS.txt`
           files: |
             dist-installer/*.exe
-            dist-installer/*.AppImage
+            dist-installer/*.zip
             dist-installer/*.deb
+            dist-installer/*.rpm
+            dist-installer/SHA256SUMS.txt
           draft: true
           prerelease: false
           generate_release_notes: true

@@ -2,17 +2,19 @@
 
 | 属性 | 值 |
 |------|-----|
-| 版本 | v2.0 |
+| 版本 | v3.0 |
 | 状态 | 稳定 |
-| 最后更新 | 2026-11-11 |
+| 最后更新 | 2026-12-19 |
 
 ## 第一部分：文档概述
 
-本文档将 TinyPost 业务架构（business-arch.md）映射为应用域、功能模块、功能子模块的层级结构，标注用户类型与模块间调用关系，为 PRD 与接口设计提供功能组织视图。
+本文档将 TinyPost 业务架构（business-arch.md）映射为应用域、功能模块、功能子模块的层级结构，标注用户类型与模块间调用关系，为 PRD 与共享核心库契约设计提供功能组织视图。
 
 ### 1.1 背景与目标
 
-TinyPost 是单机桌面应用，无服务端与多角色协作。应用架构的目标是：把业务架构的 6 个 L3 按 DDD 四层归类组织，明确模块间调用方向，并显式补充系统级功能（应用设置）与纯技术能力（存储/传输/对话框/外壳），使后续接口（IPC 契约）设计有清晰的结构落点。
+TinyPost 是单机桌面应用，无服务端与多角色协作。应用架构的目标是：把业务架构的 6 个 L3 按 DDD 四层归类组织，明确模块间调用方向，并显式补充系统级功能（应用设置）与纯技术能力（共享核心库、本地存储、HTTP 传输、系统对话框、双端应用外壳、共享表现层），使后续共享核心库契约（C# 进程内 API，D3）与双端交互设计有清晰的结构落点。
+
+v3.0 随模块 `tinypost-client` 拆分更新：客户端由 Electron 单体拆分为 Windows 原生客户端（WinUI 3）与 Linux 原生客户端（Avalonia UI）双端，共享 .NET 核心库 `TinyPost.Core` 与共享表现层 `TinyPost.App.Shared`；业务功能模块（C-01、C-02、S-01、S-02、S-04、S-05、D-01）的业务语义与调用关系不变；平台支撑域按新实现形态重述，并新增 P-05 共享核心库、P-06 共享表现层。原 Electron 基线（`tinypost` v0.2.0）退役；被取代决策（D-01 Electron 32、D-02 sql.js、D-03 Vite 5、D-04 Node http/https 主进程、D-06 contextBridge IPC、D-07 Electron 麒麟启动器）见知识库 design-decisions。
 
 ### 1.2 文档定位
 
@@ -28,6 +30,7 @@ TinyPost 是单机桌面应用，无服务端与多角色协作。应用架构�
 | 业务域 | 本地 API 调试域 |
 | 应用域 | 核心业务域、支撑业务域、基础数据域、平台支撑域（DDD 四层全覆盖） |
 | 用户类型 | API 调试者（唯一） |
+| 目标平台 | Windows x64、银河麒麟桌面 V10 SP3 arm64、通用 Linux x64（三平台行为等价，TP-BR-03） |
 
 ## 第二部分：应用架构
 
@@ -35,7 +38,7 @@ TinyPost 是单机桌面应用，无服务端与多角色协作。应用架构�
 
 ### 本架构概览
 
-四个应用域呈「双核驱动、四域支撑、一域配置、四平台件」结构：核心业务域承载调试主链（单请求构建发送、集合链路回放）；支撑业务域沉淀与维护调试资产（集合、环境与执行上下文、历史、导入导出）；基础数据域仅应用设置；平台支撑域提供存储、HTTP 传输、系统对话框与应用外壳四项纯技术能力，不含业务语义。
+四个应用域呈「双核驱动、四域支撑、一域配置、平台共享」结构：核心业务域承载调试主链（单请求构建发送、集合链路回放）；支撑业务域沉淀与维护调试资产（集合、环境与执行上下文、历史、导入导出）；基础数据域仅应用设置；平台支撑域提供共享 .NET 核心库（`TinyPost.Core`：共享核心库契约与业务服务、本地存储引擎、HTTP 传输引擎）与双端客户端结构（共享表现层 `TinyPost.App.Shared`、WinUI 3 / Avalonia 应用外壳、系统对话框服务），不含业务语义。
 
 ### 应用域分层
 
@@ -46,9 +49,9 @@ TinyPost 是单机桌面应用，无服务端与多角色协作。应用架构�
 | 核心业务域 | 承载核心业务价值，有运行态流转和聚合根，深度建模 | 请求构建与发送（C-01）、集合运行（C-02） |
 | 支撑业务域 | 为核心业务提供必要的业务支撑能力，包含业务规则，独立上下文 | 集合管理（S-01）、环境与执行上下文（S-02）、历史记录（S-04）、导入导出（S-05） |
 | 基础数据域 | 系统级引用数据，无业务状态机，薄适配 | 应用设置（D-01） |
-| 平台支撑域 | 纯技术能力，零业务语义，可复用 | 本地存储引擎（P-01）、HTTP 传输引擎（P-02）、系统对话框服务（P-03）、应用外壳（P-04） |
+| 平台支撑域 | 纯技术能力，零业务语义，可复用 | 本地存储引擎（P-01）、HTTP 传输引擎（P-02）、系统对话框服务（P-03）、应用外壳（P-04）、共享核心库（P-05）、共享表现层（P-06） |
 
-> 归类依据：请求构建与发送、集合运行为调试主链环节（Q1 主链判定通过）；集合/环境与执行上下文/历史/导入导出含业务规则且服务主链（Q2）；应用设置为纯配置（Q3）；存储/传输/对话框/外壳换任何行业可原样复用（Q4）。
+> 归类依据：请求构建与发送、集合运行为调试主链环节（Q1 主链判定通过）；集合/环境与执行上下文/历史/导入导出含业务规则且服务主链（Q2）；应用设置为纯配置（Q3）；存储/传输/对话框/外壳/共享核心库/共享表现层换任何行业可原样复用（Q4）。
 
 ### 2.1 核心业务域
 
@@ -106,7 +109,7 @@ TinyPost 是单机桌面应用，无服务端与多角色协作。应用架构�
 
 **调用关系**：
 
-*（无跨业务模块调用；文件对话框属平台支撑服务）*
+*（无跨业务模块调用；文件对话框属平台支撑域 P-03，由双端壳体实现）*
 
 #### 2.1.2 集合运行（C-02）
 
@@ -286,7 +289,7 @@ TinyPost 是单机桌面应用，无服务端与多角色协作。应用架构�
 
 #### 2.2.4 导入导出（S-05）
 
-**功能说明**：与 Postman/cURL 生态互通，便携备份支撑跨机器迁移；所有解析为纯前端逻辑，落库走集合管理。
+**功能说明**：与 Postman/cURL 生态互通，便携备份支撑跨机器迁移；解析与备份逻辑由共享核心库（P-05）承载，落库走集合管理。
 
 **涉及用户类型**：- [✓] API 调试者
 
@@ -341,11 +344,11 @@ TinyPost 是单机桌面应用，无服务端与多角色协作。应用架构�
 
 ### 2.4 平台支撑域
 
-**应用域概述**：纯技术能力，零业务语义。BA 不含对应节点（BA 不涵盖纯技术功能），为完整性在 AA 显式列出。
+**应用域概述**：纯技术能力，零业务语义。BA 不含对应节点（BA 不涵盖纯技术功能），为完整性在 AA 显式列出。v3.0 起承载 `tinypost-client` 的共享 .NET 核心库（TinyPost.Core）与 WinUI 3 / Avalonia 双端原生客户端结构。
 
 #### 2.4.1 本地存储引擎（P-01）
 
-**功能说明**：sql.js(SQLite WASM) 数据库生命周期管理与通用 CRUD/事务通道封装；5 张表（request_history/environments/collections/saved_requests/settings）的表结构由各业务模块定义——本模块持有 schema 而不含业务规则，仍满足 Q4 零业务语义。
+**功能说明**：`TinyPost.Core.Storage`：Microsoft.Data.Sqlite（含三平台 SQLite 原生资产）数据库生命周期管理与通用 CRUD/事务封装；直读 v0.2.0 五张表（request_history/environments/collections/saved_requests/settings）schema，库已存在时增量补列迁移（等价旧 ensureColumn）；写操作事务化（环境激活互斥、集合删除级联、排序重排、备份恢复）。表结构由各业务模块定义——本模块持有 schema 而不含业务规则，仍满足 Q4 零业务语义。
 
 **涉及用户类型**：- [✓] API 调试者
 
@@ -355,7 +358,7 @@ TinyPost 是单机桌面应用，无服务端与多角色协作。应用架构�
 
 #### 2.4.2 HTTP 传输引擎（P-02）
 
-**功能说明**：主进程 Node http/https 封装：超时、重定向跟随、自签证书（insecure）、客户端证书、multipart/urlencoded 编码、请求取消、响应元信息（耗时/大小/重定向链/Set-Cookie）。
+**功能说明**：`TinyPost.Core.Http`：基于 HttpClient/SocketsHttpHandler 的 HTTP(S) 传输封装：总 deadline 超时、手动重定向链捕获（最多 10 跳与 method 规则）、insecure 开关（跳过证书校验，默认关闭）、客户端证书、multipart/urlencoded 编码、按 requestId 取消、响应元信息（耗时/大小/重定向链/Set-Cookie 事件）与原始字节保留；不依赖任何 UI 框架。
 
 **涉及用户类型**：- [✓] API 调试者
 
@@ -365,7 +368,7 @@ TinyPost 是单机桌面应用，无服务端与多角色协作。应用架构�
 
 #### 2.4.3 系统对话框服务（P-03）
 
-**功能说明**：原生文件对话框：响应另存为、文件选择与读取（导入/multipart 文件字段）、备份保存与恢复选择。
+**功能说明**：平台文件对话框抽象（打开/保存）：响应另存为、multipart 文件字段选择、导入文件选择、备份保存与恢复选择；由 WinUI 3（Windows）与 Avalonia（Linux）两端壳体原生实现并通过接口注入共享表现层，Core 只接受路径或流。
 
 **涉及用户类型**：- [✓] API 调试者
 
@@ -375,7 +378,27 @@ TinyPost 是单机桌面应用，无服务端与多角色协作。应用架构�
 
 #### 2.4.4 应用外壳（P-04）
 
-**功能说明**：Electron 窗口生命周期、preload 桥、IPC 通道注册分发、明暗主题跟随系统、双平台打包（Windows x64 / 麒麟 arm64 AppImage+deb）。
+**功能说明**：双端原生壳体：Windows 客户端 WinUI 3（Windows App SDK，x64，非打包自包含）与 Linux 客户端 Avalonia UI 11（麒麟 V10 SP3 arm64 / 通用 Linux x64）；窗口生命周期、明暗主题跟随系统、标题栏与控件适配、文件对话框平台实现、剪贴板；三平台发布形态（Windows 自包含目录/压缩包；Linux 自包含发布 + .deb/tar.gz）。
+
+**涉及用户类型**：- [✓] API 调试者
+
+**调用关系**：
+
+*（平台支撑服务，不标注跨模块调用）*
+
+#### 2.4.5 共享核心库（P-05）
+
+**功能说明**：`TinyPost.Core`：平台无关的 C#/.NET 8 类库，承载双端共享的契约与业务服务——Models（DTO/record/枚举）、Abstractions（服务接口/错误类型）、Services（请求执行、集合运行、环境、集合、历史、设置、导入导出编排）、ImportExport（Postman/cURL/便携备份）与 Utilities（变量渲染、JSONPath、Cookie、multipart/urlencoded、contentType、requestMeta、requestOrder）；仅依赖 BCL、Microsoft.Data.Sqlite 与 System.Text.Json，不引用 WinUI/Avalonia/WPF 等 UI 框架；双端进程内引用同一库与同一套单元测试，保证三平台行为等价（TP-BR-03）。
+
+**涉及用户类型**：- [✓] API 调试者
+
+**调用关系**：
+
+*（平台支撑服务，不标注跨模块调用）*
+
+#### 2.4.6 共享表现层（P-06）
+
+**功能说明**：`TinyPost.App.Shared`：平台无关的 MVVM 表现层（ViewModel、页面状态、命令、服务编排、错误提示映射）；只依赖 TinyPost.Core 公开服务接口与 DTO，不直接读写 SQLite、不自行发 HTTP、不复制核心业务逻辑；双端共用同一套页面交互行为、确认规则、快捷键语义与文案，平台差异仅保留在应用外壳与控件实现层。
 
 **涉及用户类型**：- [✓] API 调试者
 
@@ -421,10 +444,12 @@ TinyPost
 ├── 基础数据域
 │   └── 应用设置 (D-01) — 超时/insecure/重定向/主题
 └── 平台支撑域
-    ├── 本地存储引擎 (P-01) — sql.js 数据库与 5 表 CRUD
-    ├── HTTP 传输引擎 (P-02) — 主进程 http/https 传输能力
-    ├── 系统对话框服务 (P-03) — 原生文件对话框
-    └── 应用外壳 (P-04) — 窗口/IPC 分发/主题/打包
+    ├── 本地存储引擎 (P-01) — Microsoft.Data.Sqlite 数据库与 v0.2.0 5 表 schema 兼容/事务
+    ├── HTTP 传输引擎 (P-02) — .NET HttpClient/SocketsHttpHandler 传输能力
+    ├── 系统对话框服务 (P-03) — 双端原生文件对话框（注入式）
+    ├── 应用外壳 (P-04) — WinUI 3 / Avalonia 11 双端壳体/主题/三平台打包
+    ├── 共享核心库 (P-05) — TinyPost.Core 平台无关契约与共享业务服务
+    └── 共享表现层 (P-06) — TinyPost.App.Shared 平台无关 MVVM 表现层
 ```
 
 ## 附录
@@ -437,7 +462,7 @@ TinyPost
 | 集合运行 | Q1 主链（链路回放为产品核心场景，执行编排语义）| 核心业务域 |
 | 集合管理 / 环境与执行上下文 / 历史记录 / 导入导出 | Q2 含业务规则且被主链调用 | 支撑业务域 |
 | （系统级）应用设置 | Q3 纯配置无状态机 | 基础数据域 |
-| （系统级）存储/传输/对话框/外壳 | Q4 零业务语义 | 平台支撑域 |
+| （系统级）存储/传输/对话框/外壳/共享核心库/共享表现层 | Q4 零业务语义 | 平台支撑域 |
 
 ### 模块编码表（X-MM[-SS]）
 
@@ -450,10 +475,69 @@ TinyPost
 | S-04 | 历史记录（01 历史捕获 / 02 历史回填 / 03 历史清理） |
 | S-05 | 导入导出（01 Postman 导入 / 02 cURL 导入 / 03 便携备份与恢复） |
 | D-01 | 应用设置（00，无子模块） |
-| P-01~P-04 | 存储引擎 / 传输引擎 / 对话框服务 / 应用外壳（均 00，无子模块） |
+| P-01~P-04 | 存储引擎 / 传输引擎 / 对话框服务 / 应用外壳（均 00，无子模块；能力沿用，v3.0 实现形态更新） |
+| P-05~P-06 | 共享核心库 / 共享表现层（均 00，无子模块；v3.0 新增） |
 
 > 子模块编码即 `X-MM-SS`；NN（菜单项序号）在 D4 PageSpec 菜单引用处按需分配。
-> S-03（原「会话保持」）于 v2.0 并入 S-02，编码废弃不复用（BA 领域重划分：L3 边界与 Environment 聚合对齐）。
+> S-03（原「会话保持」）于 v2.0 并入 S-02，编码废弃不复用（BA 领域重划分：L3 边界与 Environment 聚合对齐）。P-05/P-06 为 v3.0 新增，编号在平台支撑域现有最大序号后递增。
+
+### 技术实现约定（tinypost-client）
+
+> v3.0 新增：D0 待明确实现细节的 D1 结论（解决方案布局、打包形态、运行时/渲染后端、核心库 API 边界与线程模型）。
+
+#### 解决方案与项目布局
+
+```
+dotnet/
+├── Core/
+│   ├── TinyPost.Core.sln
+│   ├── src/TinyPost.Core/            # net8.0 类库：Models / Abstractions / Services / Storage / Http / ImportExport / Utilities
+│   └── tests/TinyPost.Core.Tests/    # xUnit：旧 vitest 用例移植 + 数据兼容测试
+└── Clients/
+    ├── TinyPost.Clients.sln
+    └── src/
+        ├── TinyPost.App.Shared/      # net8.0 平台无关 MVVM 表现层（引用 TinyPost.Core）
+        ├── TinyPost.WinUI/           # WinUI 3 应用（net8.0-windows10.0.19041.0，win-x64）
+        └── TinyPost.Avalonia/        # Avalonia UI 11 应用（net8.0，linux-arm64 / linux-x64）
+```
+
+依赖方向：`TinyPost.WinUI` / `TinyPost.Avalonia` → `TinyPost.App.Shared` → `TinyPost.Core`；两端壳体互不引用；`TinyPost.Core` 不引用任何 UI/平台框架。旧 Electron 代码只作行为 oracle 只读参考并随 `tinypost` v0.2.0 基线退役冻结。命名空间前缀 `TinyPost.Core`（Models/Abstractions/Services/Http/Storage/ImportExport/Utilities，D3 细化）。
+
+#### 核心库 API 边界
+
+- 双端只经 `TinyPost.Core` 公开服务接口（`I*Service`）与 DTO/record/枚举访问数据与 HTTP；不直接读写 SQLite、不自行发 HTTP、不复制核心纯逻辑（变量渲染/JSONPath/Cookie/导入解析等）。
+- 平台能力（文件对话框/剪贴板/主题）以接口或委托由双端壳实现并注入；Core 只接受路径或流。
+- 错误统一为 `TinyPostException(Code, Message)`（中文用户可读）或契约声明的具体异常；取消抛 `OperationCanceledException`；对话框取消不是错误。
+
+#### 线程与并发模型
+
+- 服务接口默认异步（`Task`/`ValueTask` + `CancellationToken`）；不使用 `.Result`/`.Wait()`。
+- SQLite：短连接或单连接；写事务串行执行，事务体内不 `await`、不调用 HTTP；打开旧库前不破坏数据，增量补列等价 v0.2.0 `ensureColumn`。
+- HTTP：每次发送独立请求；按 `requestId` 注册/取消 `CancellationTokenSource`（同 id 再次发送取消旧请求）；总 deadline 覆盖整条重定向链；Core 不依赖 UI 调度器，进度经返回值或回调表达。
+- UI 端：发送/集合运行异步执行不阻塞 UI 线程；取消后保留已完成步骤与已回写变量。
+
+#### 数据路径兼容
+
+- 库文件 `tinypost.db`；Windows 默认 `%APPDATA%\tinypost\tinypost.db`，Linux 默认 `~/.config/tinypost/tinypost.db`（`XDG_CONFIG_HOME` 优先）；启动时经 Core 定位并直读旧库。
+- 5 张表 schema、JSON 列（camelCase）与便携备份格式（`PORTABLE_VERSION=1`）保持 v0.2.0 兼容；双端备份/恢复互通，旧版可恢复新备份。
+
+#### 打包与发布形态
+
+- Windows x64：WinUI 3 非打包自由部署（`WindowsPackageType=None`、`WindowsAppSDKSelfContained=true`），`dotnet publish -r win-x64 --self-contained true` 产物为自包含目录（压缩包分发），不依赖 MSIX/商店签名。
+- 麒麟 V10 SP3 arm64 / 通用 Linux x64：Avalonia UI 11 + Skia 渲染（X11 后端，Wayland 会话经 XWayland）、.NET 8 自包含发布（`-r linux-arm64` / `-r linux-x64`）；交付形态为 `.deb` 安装包 + `tar.gz` 便携压缩包。
+- 字体离线栈：Windows `Cascadia Code` / `Segoe UI` / `Microsoft YaHei UI`，Linux `Sarasa Mono SC` / Noto Sans CJK 回退；禁止 webfont/CDN。
+- 三平台行为等价（TP-BR-03）：共用 App.Shared 表现层与 Core 核心库，两端仅壳层与控件渲染差异。
+
+### 待复核（D1 默认取值）
+
+> 以下为 D0 待明确实现细节中无 ADR 可依、D1 取的合理默认，需在 D2/编码前复核确认：
+
+| # | 事项 | D1 默认取值 | 备选 |
+|---|------|------------|------|
+| 1 | Windows 分发形态 | WinUI 3 非打包自包含目录/压缩包 | MSIX 打包商店分发 |
+| 2 | Linux 分发形态 | 自包含发布 + `.deb` / `tar.gz` | AppImage、Flatpak |
+| 3 | 麒麟 arm64 渲染后端 | Avalonia 默认 Skia（X11；Wayland 经 XWayland） | 显式 Wayland 后端 |
+| 4 | 平台支撑域新增模块 | 新增 P-05 共享核心库、P-06 共享表现层 | 不拆分为独立模块 |
 
 ## 更新记录
 
@@ -462,3 +546,4 @@ TinyPost
 | v1.0 | 2026-10-27 | 初始生成：由 BA v1.0 映射，DDD 四层归类 + 模块编码 C/S/D/P |
 | v1.1 | 2026-10-27 | 复核修复：编码表补 SS 分层、P-01 与 Q4 归类依据矛盾消除、runEnabled 术语、链路执行补失败中止语义 |
 | v2.0 | 2026-11-11 | 随 BA v2.0 领域重划分级联：S-02 更名「环境与执行上下文」并吸收原 S-03 两个子模块（04/05）；S-03 废弃；调用关系改指 S-02；架构树/归类表/编码表同步 |
+| v3.0 | 2026-12-19 | 变更管理（入口 AA，模块 tinypost-client）：业务功能模块与调用关系语义不变；平台支撑域按双端原生客户端重述——P-01 改 Microsoft.Data.Sqlite、P-02 改 .NET HttpClient/SocketsHttpHandler、P-03 改注入式双端文件对话框、P-04 改 WinUI 3 / Avalonia 11 双端壳体与三平台打包；新增 P-05 共享核心库（TinyPost.Core）、P-06 共享表现层（TinyPost.App.Shared）；新增技术实现约定与待复核附录；被取代 Electron 基线决策 D-01/D-02/D-03/D-04/D-06/D-07；原 tinypost v0.2.0 基线退役 |

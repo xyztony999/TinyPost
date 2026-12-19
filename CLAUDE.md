@@ -2,7 +2,7 @@
 
 ## Profile 绑定
 
-当前激活：**tinypost**（business，无技术栈依赖）
+当前激活：**tinypost**（business，depends: dotnet-core, dotnet-desktop）
 
 @profiles/tinypost/CLAUDE.md
 

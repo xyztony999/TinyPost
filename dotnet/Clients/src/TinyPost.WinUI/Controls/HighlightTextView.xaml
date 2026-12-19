@@ -1,0 +1,11 @@
+<UserControl
+    x:Class="TinyPost.WinUI.Controls.HighlightTextView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <TextBlock
+        x:Name="Inner"
+        TextWrapping="NoWrap"
+        TextTrimming="CharacterEllipsis"
+        VerticalAlignment="Center"
+        IsTextSelectionEnabled="True" />
+</UserControl>

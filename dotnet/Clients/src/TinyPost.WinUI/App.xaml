@@ -1,0 +1,100 @@
+<Application
+    x:Class="TinyPost.WinUI.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="using:TinyPost.WinUI.Converters">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppBgBrush" Color="#f3f1ec" />
+                    <SolidColorBrush x:Key="AppSurfaceBrush" Color="#fffcf7" />
+                    <SolidColorBrush x:Key="AppSoftBrush" Color="#ebe6dc" />
+                    <SolidColorBrush x:Key="AppLineBrush" Color="#d7d0c3" />
+                    <SolidColorBrush x:Key="AppTextBrush" Color="#1f2a24" />
+                    <SolidColorBrush x:Key="AppMutedBrush" Color="#5f6b63" />
+                    <SolidColorBrush x:Key="AppAccentBrush" Color="#0f6b4c" />
+                    <SolidColorBrush x:Key="AppAccentStrongBrush" Color="#0b563e" />
+                    <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#d8efe4" />
+                    <SolidColorBrush x:Key="AppAccentBorderBrush" Color="#9dceb8" />
+                    <SolidColorBrush x:Key="AppDangerSolidBrush" Color="#9b2c2c" />
+                    <SolidColorBrush x:Key="AppOnDangerBrush" Color="#ffffff" />
+                    <SolidColorBrush x:Key="AppDangerBgBrush" Color="#fff1f1" />
+                    <SolidColorBrush x:Key="AppDangerBorderBrush" Color="#f0c2c2" />
+                    <SolidColorBrush x:Key="AppDangerFgBrush" Color="#9b2c2c" />
+                    <SolidColorBrush x:Key="AppWarnBgBrush" Color="#fff4e5" />
+                    <SolidColorBrush x:Key="AppWarnBorderBrush" Color="#f0d0a0" />
+                    <SolidColorBrush x:Key="AppWarnFgBrush" Color="#b45309" />
+                    <SolidColorBrush x:Key="AppBackdropBrush" Color="#801f2a24" />
+                    <SolidColorBrush x:Key="AppCodeBgBrush" Color="#fffcf7" />
+                    <SolidColorBrush x:Key="FocusVisualPrimaryBrush" Color="#0f6b4c" />
+                    <SolidColorBrush x:Key="FocusVisualSecondaryBrush" Color="Transparent" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppBgBrush" Color="#121816" />
+                    <SolidColorBrush x:Key="AppSurfaceBrush" Color="#1a221e" />
+                    <SolidColorBrush x:Key="AppSoftBrush" Color="#232c27" />
+                    <SolidColorBrush x:Key="AppLineBrush" Color="#2e3a34" />
+                    <SolidColorBrush x:Key="AppTextBrush" Color="#e8f0ea" />
+                    <SolidColorBrush x:Key="AppMutedBrush" Color="#9aaba1" />
+                    <SolidColorBrush x:Key="AppAccentBrush" Color="#3da87a" />
+                    <SolidColorBrush x:Key="AppAccentStrongBrush" Color="#55bd90" />
+                    <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#1c3229" />
+                    <SolidColorBrush x:Key="AppAccentBorderBrush" Color="#2f7a58" />
+                    <SolidColorBrush x:Key="AppDangerSolidBrush" Color="#b23b42" />
+                    <SolidColorBrush x:Key="AppOnDangerBrush" Color="#ffffff" />
+                    <SolidColorBrush x:Key="AppDangerBgBrush" Color="#3a1f20" />
+                    <SolidColorBrush x:Key="AppDangerBorderBrush" Color="#6e3238" />
+                    <SolidColorBrush x:Key="AppDangerFgBrush" Color="#f07178" />
+                    <SolidColorBrush x:Key="AppWarnBgBrush" Color="#33290f" />
+                    <SolidColorBrush x:Key="AppWarnBorderBrush" Color="#6b5620" />
+                    <SolidColorBrush x:Key="AppWarnFgBrush" Color="#f0b429" />
+                    <SolidColorBrush x:Key="AppBackdropBrush" Color="#b30c100e" />
+                    <SolidColorBrush x:Key="AppCodeBgBrush" Color="#141b18" />
+                    <SolidColorBrush x:Key="FocusVisualPrimaryBrush" Color="#3da87a" />
+                    <SolidColorBrush x:Key="FocusVisualSecondaryBrush" Color="Transparent" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+            <converters:ToneToBrushConverter x:Key="ToneToBrush" />
+
+            <FontFamily x:Key="MonoFontFamily">Cascadia Code, Sarasa Mono SC, Consolas, Microsoft YaHei UI</FontFamily>
+            <FontFamily x:Key="SansFontFamily">Segoe UI, Microsoft YaHei UI, PingFang SC</FontFamily>
+
+
+            <Style x:Key="CardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource AppSurfaceBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource AppLineBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Padding" Value="12" />
+            </Style>
+            <Style x:Key="BadgeStyle" TargetType="Border">
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="Padding" Value="6,1" />
+            </Style>
+            <Style x:Key="GhostButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="Padding" Value="8,4" />
+                <Setter Property="MinHeight" Value="28" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Foreground" Value="{ThemeResource AppMutedBrush}" />
+            </Style>
+            <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Background" Value="{ThemeResource AppDangerSolidBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource AppOnDangerBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="Padding" Value="12,6" />
+                <Setter Property="MinHeight" Value="30" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

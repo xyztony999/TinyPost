@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TinyPost.App.Shared</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <TinyPostCoreProject Condition="'$(TinyPostCoreProject)' == ''">..\..\..\Core\src\TinyPost.Core\TinyPost.Core.csproj</TinyPostCoreProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <ProjectReference Include="$(TinyPostCoreProject)" />
+  </ItemGroup>
+</Project>

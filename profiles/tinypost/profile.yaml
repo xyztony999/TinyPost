@@ -3,7 +3,7 @@ profile:
   name: tinypost
   type: business
   title: TinyPost 本地 API 客户端
-  depends: []
+  depends: [dotnet-core, dotnet-desktop]
   language: zh-CN
 knowledge:
   inject: CLAUDE.md
@@ -28,6 +28,6 @@ workspace:
 slots:
   ipc_channel_prefixes: {http: "http:", db: "db:", dialog: "dialog:"}
   table_prefixes: {core: ""}
-  product_platforms: [win-x64, kylin-v10sp3-arm64]
+  product_platforms: [win-x64, kylin-v10sp3-arm64, linux-x64]
 assets:
   rules: [rules/tinypost-business-rules.md]

@@ -1,6 +1,8 @@
 {
   "env": {
     "ACTIVE_PROFILE": "tinypost",
-    "ACTIVE_STACKS": ""
+    "ACTIVE_STACKS": "dotnet-core,dotnet-desktop",
+    "CORE_ROOT": "dotnet/Core",
+    "DESKTOP_ROOT": "dotnet/Clients"
   }
 }

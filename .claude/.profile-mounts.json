@@ -1,8 +1,47 @@
 {
   "apiVersion": 1,
   "active": "tinypost",
-  "stacks": [],
+  "stacks": [
+    "dotnet-core",
+    "dotnet-desktop"
+  ],
   "mounts": [
+    {
+      "layer": "dotnet-core",
+      "src": "profiles/dotnet-core/skills/core-specs",
+      "dst": ".claude/skills/core-specs",
+      "mode": "copy"
+    },
+    {
+      "layer": "dotnet-core",
+      "src": "profiles/dotnet-core/agents/backend-orchestrator.md",
+      "dst": ".claude/agents/backend-orchestrator.md",
+      "mode": "copy"
+    },
+    {
+      "layer": "dotnet-core",
+      "src": "profiles/dotnet-core/rules/backend-rules.md",
+      "dst": ".claude/rules/backend-rules.md",
+      "mode": "copy"
+    },
+    {
+      "layer": "dotnet-desktop",
+      "src": "profiles/dotnet-desktop/skills/desktop-specs",
+      "dst": ".claude/skills/desktop-specs",
+      "mode": "copy"
+    },
+    {
+      "layer": "dotnet-desktop",
+      "src": "profiles/dotnet-desktop/agents/frontend-orchestrator.md",
+      "dst": ".claude/agents/frontend-orchestrator.md",
+      "mode": "copy"
+    },
+    {
+      "layer": "dotnet-desktop",
+      "src": "profiles/dotnet-desktop/rules/desktop-frontend-rules.md",
+      "dst": ".claude/rules/desktop-frontend-rules.md",
+      "mode": "copy"
+    },
     {
       "layer": "tinypost",
       "src": "profiles/tinypost/rules/tinypost-business-rules.md",
@@ -13,6 +52,6 @@
   "claudemd_imports": [
     "@profiles/tinypost/CLAUDE.md"
   ],
-  "created_with": "engine-cli 0.4.0",
-  "ts": "2026-10-27T04:53:19.716Z"
+  "created_with": "engine-cli 1.0.4",
+  "ts": "2026-12-19T06:59:02.675Z"
 }

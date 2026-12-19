@@ -30,3 +30,15 @@ build/Release
 
 # Security scanner local state
 .mimosa/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# .NET build outputs
+dotnet/**/bin/
+dotnet/**/obj/
+
+# .NET solution files (tracked for dotnet/Clients and dotnet/Core)
+!dotnet/Clients/TinyPost.Clients.sln
+!dotnet/Core/TinyPost.Core.sln

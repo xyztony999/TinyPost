@@ -1,0 +1,4 @@
+bin/
+obj/
+
+!TinyPost.Core.sln

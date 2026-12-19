@@ -13,17 +13,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  dotnet:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-dotnet@v4
         with:
-          node-version: "22"
-          cache: npm
-      - name: Upgrade npm (optional deps fix)
-        run: npm install -g npm@11
-      - run: npm ci
-      - run: npm run typecheck
-      - name: Build
-        run: npm run build
+          dotnet-version: "8.0.x"
+      - name: Core 构建与测试
+        run: |
+          dotnet build dotnet/Core/TinyPost.Core.sln --nologo
+          dotnet test dotnet/Core/TinyPost.Core.sln --nologo --no-build
+      - name: Clients 构建与测试（WinUI 3 + Avalonia）
+        run: |
+          dotnet build dotnet/Clients/TinyPost.Clients.sln --nologo
+          dotnet test dotnet/Clients/TinyPost.Clients.sln --nologo --no-build

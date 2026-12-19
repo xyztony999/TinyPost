@@ -1,0 +1,145 @@
+{
+  "_generated": {
+    "version": 3,
+    "note": "本文件由 engine-gui 文档中心根据项目架构自动生成，可手工编辑（编辑后原样生效）；删除本文件后下次访问将按最新架构重新生成。",
+    "generatedAt": "2026-12-19T07:15:45.475Z",
+    "generator": "engine-gui doc-center 生成器（/dc/api/domains · /api/projects/:id/funcview）"
+  },
+  "names-map": {},
+  "module-docs": {
+    "domains": {
+      "本地 API 调试域": {
+        "name": "本地 API 调试域",
+        "layer": "支撑域",
+        "related": "无",
+        "fishbone": {
+          "spine": [
+            {
+              "code": "collections",
+              "name": "Collection 集合",
+              "desc": "id, name, created_at"
+            },
+            {
+              "code": "environments",
+              "name": "Environment 环境",
+              "desc": "id, name（UNIQUE）, variables, tls, cookies, is_active, create…"
+            },
+            {
+              "code": "request_history",
+              "name": "HistoryEntry 历史条目",
+              "desc": "id, method, url, request_headers, request_body, auth, query,…"
+            }
+          ],
+          "upperRibs": [],
+          "lowerRibs": []
+        }
+      }
+    },
+    "domainDetails": {
+      "本地 API 调试域": {
+        "description": "本地离线 API 请求构建与单次执行、集合链路回放、调试资产（集合/环境/历史）维护、导入导出与便携备份恢复",
+        "tablePrefix": "",
+        "tableCount": 3,
+        "aggregateRoot": "Collection 集合",
+        "objects": [
+          {
+            "name": "Collection 集合",
+            "table": "collections",
+            "type": "aggregate",
+            "relation": "",
+            "parent": null,
+            "condition": ""
+          },
+          {
+            "name": "SavedRequest 请求项",
+            "table": "saved_requests",
+            "type": "child",
+            "relation": "隶属 Collection 集合（N:1，删除级联）",
+            "parent": "Collection",
+            "condition": ""
+          },
+          {
+            "name": "AuthConfig 认证配置",
+            "table": "",
+            "type": "child",
+            "relation": "嵌入 SavedRequest 请求项 / HistoryEntry 历史条目",
+            "parent": "SavedRequest",
+            "condition": ""
+          },
+          {
+            "name": "HeaderItem / QueryItem / FormField / UrlEncodedField 请求要素",
+            "table": "",
+            "type": "child",
+            "relation": "嵌入 SavedRequest 请求项 / HistoryEntry 历史条目",
+            "parent": "SavedRequest",
+            "condition": ""
+          },
+          {
+            "name": "ExtractRule 提取规则",
+            "table": "",
+            "type": "child",
+            "relation": "嵌入 SavedRequest 请求项（meta.extractors）",
+            "parent": "SavedRequest",
+            "condition": ""
+          },
+          {
+            "name": "Environment 环境",
+            "table": "environments",
+            "type": "aggregate",
+            "relation": "",
+            "parent": null,
+            "condition": ""
+          },
+          {
+            "name": "VariableItem 变量",
+            "table": "",
+            "type": "child",
+            "relation": "嵌入 Environment 环境（variables 列，1:N）",
+            "parent": "Environment",
+            "condition": ""
+          },
+          {
+            "name": "CookieJar Cookie罐",
+            "table": "",
+            "type": "child",
+            "relation": "隶属 Environment 环境（1:1，cookies 列）",
+            "parent": "Environment",
+            "condition": ""
+          },
+          {
+            "name": "StoredCookie Cookie条目",
+            "table": "",
+            "type": "child",
+            "relation": "嵌入 CookieJar Cookie罐（items[]）",
+            "parent": "CookieJar",
+            "condition": ""
+          },
+          {
+            "name": "TlsConfig TLS 配置",
+            "table": "",
+            "type": "child",
+            "relation": "嵌入 Environment 环境（tls 列，1:1）",
+            "parent": "Environment",
+            "condition": ""
+          },
+          {
+            "name": "HistoryEntry 历史条目",
+            "table": "request_history",
+            "type": "aggregate",
+            "relation": "",
+            "parent": null,
+            "condition": ""
+          },
+          {
+            "name": "AppSettings 应用设置",
+            "table": "settings",
+            "type": "entity",
+            "relation": "独立（全局单例、独立持久化；无宿主聚合）",
+            "parent": null,
+            "condition": ""
+          }
+        ]
+      }
+    }
+  }
+}

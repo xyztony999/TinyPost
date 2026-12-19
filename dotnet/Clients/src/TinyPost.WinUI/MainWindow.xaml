@@ -1,0 +1,847 @@
+<Window
+    x:Class="TinyPost.WinUI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:TinyPost.WinUI.Controls"
+    Title="TinyPost">
+    <Grid x:Name="RootGrid" Background="{ThemeResource AppBgBrush}" RequestedTheme="Default">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶栏：品牌 + 环境选择 + 环境操作 + 内联设置 -->
+        <Border Grid.Row="0" Background="{ThemeResource AppSurfaceBrush}" BorderBrush="{ThemeResource AppLineBrush}" BorderThickness="0,0,0,1" Padding="16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Border Width="36" Height="36" CornerRadius="10" Background="{ThemeResource AppAccentBrush}">
+                        <TextBlock Text="TP" Foreground="White" FontWeight="Bold" FontFamily="{StaticResource MonoFontFamily}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Text="TinyPost" FontSize="17" FontWeight="SemiBold" />
+                        <TextBlock Text="本地 · 离线 · 内网可用" FontSize="11" Foreground="{ThemeResource AppMutedBrush}" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="环境" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" />
+                    <ComboBox Width="190" ItemsSource="{Binding Environments}" DisplayMemberPath="DisplayName" SelectedIndex="{Binding SelectedEnvironmentIndex, Mode=TwoWay}" IsEnabled="{Binding CanSwitchEnvironment}" ToolTipService.ToolTip="切换环境" />
+                    <Button Content="编辑变量" Command="{Binding EditActiveEnvironmentCommand}" Style="{StaticResource GhostButtonStyle}" ToolTipService.ToolTip="编辑当前激活环境的变量、TLS 与 Cookie 罐" />
+                    <Button Content="新建环境" Command="{Binding NewEnvironmentCommand}" Style="{StaticResource GhostButtonStyle}" />
+                    <Border Width="1" Height="20" Background="{ThemeResource AppLineBrush}" />
+                    <TextBlock Text="超时" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" />
+                    <NumberBox x:Name="TimeoutBox" Width="104" Minimum="1" Maximum="300" SmallChange="1" LargeChange="10" SpinButtonPlacementMode="Compact" ValueChanged="OnTimeoutValueChanged" ToolTipService.ToolTip="请求超时（秒，1–300）" />
+                    <CheckBox Content="跟随重定向" IsChecked="{Binding FollowRedirects, Mode=TwoWay}" VerticalAlignment="Center" />
+                    <CheckBox Content="允许不安全证书" IsChecked="{Binding Insecure, Mode=TwoWay}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- insecure 常驻警示条（TP-BR-08） -->
+        <Border Grid.Row="1" Visibility="{Binding IsInsecureWarningVisible, Converter={StaticResource BoolToVis}}" Background="{ThemeResource AppWarnBgBrush}" BorderBrush="{ThemeResource AppWarnBorderBrush}" BorderThickness="0,0,0,1" Padding="16,8">
+            <TextBlock Text="{Binding InsecureWarningText}" Foreground="{ThemeResource AppWarnFgBrush}" TextWrapping="Wrap" />
+        </Border>
+
+        <!-- 主区：左侧栏 + 右主列 -->
+        <Grid Grid.Row="2" Margin="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="292" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 侧栏 -->
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="0,0,10,0" Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBox Grid.Row="0" PlaceholderText="{Binding SidebarSearchPlaceholder}" Text="{Binding SidebarSearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+                    <TabView Grid.Row="1" IsAddTabButtonVisible="False" TabWidthMode="Equal" SelectedIndex="{Binding SelectedSidebarTabIndex, Mode=TwoWay}">
+                        <TabViewItem Header="集合" IsClosable="False">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <Button Content="新建" Command="{Binding CreateCollectionCommand}" Style="{StaticResource GhostButtonStyle}" />
+                                        <Button Content="导入" Command="{Binding ImportFileCommand}" Style="{StaticResource GhostButtonStyle}" ToolTipService.ToolTip="导入 Postman Collection / Environment / TinyPost 便携 JSON" />
+                                        <Button Content="备份" Command="{Binding BackupCommand}" Style="{StaticResource GhostButtonStyle}" ToolTipService.ToolTip="备份整个本地数据库" />
+                                        <Button Content="恢复" Command="{Binding RestoreCommand}" Style="{StaticResource GhostButtonStyle}" ToolTipService.ToolTip="用备份覆盖恢复本地数据库" />
+                                    </StackPanel>
+                                    <TextBlock Text="还没有集合。可新建，或导入 Postman / TinyPost JSON。" Foreground="{ThemeResource AppMutedBrush}" TextWrapping="Wrap" Margin="2,8" Visibility="{Binding ShowCollectionsEmpty, Converter={StaticResource BoolToVis}}" />
+                                    <TextBlock Text="没有匹配的集合或请求。试试更短的关键字。" Foreground="{ThemeResource AppMutedBrush}" TextWrapping="Wrap" Margin="2,8" Visibility="{Binding ShowCollectionsNoMatch, Converter={StaticResource BoolToVis}}" />
+                                    <ItemsControl ItemsSource="{Binding Collections}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,0,0,6" Visibility="{Binding IsVisible, Converter={StaticResource BoolToVis}}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Button Grid.Column="0" Content="{Binding ExpandGlyph}" Command="{Binding ToggleExpandCommand}" Style="{StaticResource GhostButtonStyle}" Padding="6,2" ToolTipService.ToolTip="展开或折叠集合" />
+                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                            <controls:HighlightTextView Text="{Binding Name}" Query="{Binding SearchQuery}" FontFamily="{StaticResource SansFontFamily}" FontWeight="SemiBold" />
+                                                            <Border Style="{StaticResource BadgeStyle}" Background="{ThemeResource AppSoftBrush}">
+                                                                <TextBlock Text="{Binding RequestCountText}" FontSize="11" Foreground="{ThemeResource AppMutedBrush}" />
+                                                            </Border>
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
+                                                            <Button Content="运行" Command="{Binding RunCommand}" Style="{StaticResource GhostButtonStyle}" FontSize="11" Padding="6,2" ToolTipService.ToolTip="按顺序运行集合中参与运行的请求" />
+                                                            <Button Content="导出" Command="{Binding ExportCommand}" Style="{StaticResource GhostButtonStyle}" FontSize="11" Padding="6,2" ToolTipService.ToolTip="导出集合为便携 JSON" />
+                                                            <Button Content="重命名" Command="{Binding RenameCommand}" Style="{StaticResource GhostButtonStyle}" FontSize="11" Padding="6,2" />
+                                                            <Button Content="删除" Command="{Binding DeleteCommand}" Style="{StaticResource GhostButtonStyle}" FontSize="11" Padding="6,2" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                    <ItemsControl ItemsSource="{Binding Requests}" Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}" Margin="10,4,0,0">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border CornerRadius="6" Padding="4,3" Margin="0,1">
+                                                                    <Grid>
+                                                                        <Grid.RowDefinitions>
+                                                                            <RowDefinition Height="Auto" />
+                                                                            <RowDefinition Height="Auto" />
+                                                                        </Grid.RowDefinitions>
+                                                                        <Grid Grid.Row="0">
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition Width="Auto" />
+                                                                                <ColumnDefinition Width="*" />
+                                                                                <ColumnDefinition Width="Auto" />
+                                                                            </Grid.ColumnDefinitions>
+                                                                            <Button Grid.Column="0" Content="⋮⋮" IsEnabled="{Binding IsEnabled}" ToolTipService.ToolTip="{Binding DragTooltip}" Style="{StaticResource GhostButtonStyle}" Padding="4,2" FontFamily="{StaticResource MonoFontFamily}" PointerPressed="OnDragHandlePointerPressed" PointerMoved="OnDragHandlePointerMoved" PointerReleased="OnDragHandlePointerReleased" PointerCaptureLost="OnDragHandlePointerCaptureLost" />
+                                                                            <Button Grid.Column="1" Command="{Binding OpenCommand}" Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="4,2">
+                                                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                                    <Border CornerRadius="6" Padding="5,1" Background="{Binding MethodTone, Converter={StaticResource ToneToBrush}, ConverterParameter=bg}" VerticalAlignment="Center">
+                                                                                        <TextBlock Text="{Binding MethodLabel}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding MethodTone, Converter={StaticResource ToneToBrush}, ConverterParameter=fg}" />
+                                                                                    </Border>
+                                                                                    <controls:HighlightTextView Text="{Binding Name}" Query="{Binding SearchQuery}" FontFamily="{StaticResource SansFontFamily}" FontSize="13" />
+                                                                                </StackPanel>
+                                                                            </Button>
+                                                                            <CheckBox Grid.Column="2" IsChecked="{Binding RunEnabled, Mode=TwoWay}" IsEnabled="{Binding IsEnabled}" ToolTipService.ToolTip="{Binding RunTooltip}" MinWidth="0" Padding="4" VerticalAlignment="Center" />
+                                                                        </Grid>
+                                                                        <Grid Grid.Row="1" Margin="26,1,0,0">
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition Width="*" />
+                                                                                <ColumnDefinition Width="Auto" />
+                                                                            </Grid.ColumnDefinitions>
+                                                                            <Button Grid.Column="0" Command="{Binding OpenCommand}" Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="4,1">
+                                                                                <controls:HighlightTextView Text="{Binding Url}" Query="{Binding SearchQuery}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{ThemeResource AppMutedBrush}" />
+                                                                            </Button>
+                                                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                                                                <Button Content="重命名" Command="{Binding RenameCommand}" Style="{StaticResource GhostButtonStyle}" FontSize="11" Padding="5,2" />
+                                                                                <Button Content="复制" Command="{Binding DuplicateCommand}" Style="{StaticResource GhostButtonStyle}" FontSize="11" Padding="5,2" />
+                                                                                <Button Content="删除" Command="{Binding DeleteCommand}" Style="{StaticResource GhostButtonStyle}" FontSize="11" Padding="5,2" />
+                                                                            </StackPanel>
+                                                                        </Grid>
+                                                                    </Grid>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <TextBlock Text="集合里还没有请求。填写请求后点「保存」加入当前集合。" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="12,4,0,0" Visibility="{Binding ShowEmptyRequests, Converter={StaticResource BoolToVis}}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabViewItem>
+                        <TabViewItem Header="历史" IsClosable="False">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel Spacing="6">
+                                    <Button Content="清空" Command="{Binding ClearHistoryCommand}" Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Left" ToolTipService.ToolTip="清空全部历史记录" />
+                                    <TextBlock Text="暂无历史。发送请求后会自动留档。" Foreground="{ThemeResource AppMutedBrush}" TextWrapping="Wrap" Margin="2,8" Visibility="{Binding ShowHistoryEmpty, Converter={StaticResource BoolToVis}}" />
+                                    <TextBlock Text="没有匹配的历史记录。试试更短的关键字。" Foreground="{ThemeResource AppMutedBrush}" TextWrapping="Wrap" Margin="2,8" Visibility="{Binding ShowHistoryNoMatch, Converter={StaticResource BoolToVis}}" />
+                                    <ItemsControl ItemsSource="{Binding History}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Command="{Binding OpenCommand}" Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="4,3" Margin="0,1" ToolTipService.ToolTip="{Binding TooltipText}">
+                                                    <StackPanel Spacing="2">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                            <Border CornerRadius="6" Padding="5,1" Background="{Binding MethodTone, Converter={StaticResource ToneToBrush}, ConverterParameter=bg}">
+                                                                <TextBlock Text="{Binding MethodLabel}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding MethodTone, Converter={StaticResource ToneToBrush}, ConverterParameter=fg}" />
+                                                            </Border>
+                                                            <Border CornerRadius="6" Padding="5,1" Background="{Binding StatusTone, Converter={StaticResource ToneToBrush}, ConverterParameter=bg}">
+                                                                <TextBlock Text="{Binding StatusText}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{Binding StatusTone, Converter={StaticResource ToneToBrush}, ConverterParameter=fg}" />
+                                                            </Border>
+                                                            <TextBlock Text="{Binding DurationText}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{ThemeResource AppMutedBrush}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                        <controls:HighlightTextView Text="{Binding Url}" Query="{Binding SearchQuery}" FontFamily="{StaticResource MonoFontFamily}" FontSize="12" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabViewItem>
+                    </TabView>
+                </Grid>
+            </Border>
+
+            <!-- 右主列：编辑器 / 运行面板 / 响应区 -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="240" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" MinHeight="200" />
+                </Grid.RowDefinitions>
+
+                <!-- 请求编辑器 -->
+                <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox Grid.Column="0" Width="108" ItemsSource="{Binding Editor.MethodLabels}" SelectedIndex="{Binding Editor.SelectedMethodIndex, Mode=TwoWay}" Margin="0,0,8,0" ToolTipService.ToolTip="请求方法" />
+                            <TextBox Grid.Column="1" Text="{Binding Editor.Url, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="支持变量，例如 {{baseUrl}}/api/users" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,8,0" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                                <Button Content="发送" Command="{Binding SendCommand}" Style="{StaticResource AccentButtonStyle}" Visibility="{Binding ShowSendButton, Converter={StaticResource BoolToVis}}" ToolTipService.ToolTip="Ctrl+Enter 发送" />
+                                <Button Content="取消" Command="{Binding CancelSendCommand}" Visibility="{Binding ShowCancelButton, Converter={StaticResource BoolToVis}}" ToolTipService.ToolTip="取消正在发送的请求" />
+                                <Button Content="{Binding Editor.SaveButtonLabel}" Command="{Binding SaveCommand}" ToolTipService.ToolTip="Ctrl+S 保存" />
+                                <Button Content="另存为" Command="{Binding SaveAsCommand}" />
+                                <Button Content="复制 cURL" Command="{Binding CopyCurlCommand}" />
+                                <Button Content="导入 cURL" Command="{Binding OpenCurlImportCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Grid.Row="1" Margin="0,8,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <CheckBox Content="参与运行" IsChecked="{Binding Editor.RunEnabled, Mode=TwoWay}" ToolTipService.ToolTip="关闭后仍留在集合中，集合运行时跳过" />
+                                <TextBlock Text="{Binding Editor.BindingSummary}" VerticalAlignment="Center" Foreground="{ThemeResource AppAccentBrush}" FontSize="12" />
+                                <TextBlock Text="Ctrl+Enter 发送 · Ctrl+S 保存" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" FontSize="11" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ActiveTlsSummary}" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" FontSize="11" TextTrimming="CharacterEllipsis" MaxWidth="430" />
+                                <Button Content="编辑环境 TLS" Command="{Binding EditActiveEnvironmentCommand}" Style="{StaticResource GhostButtonStyle}" FontSize="11" ToolTipService.ToolTip="打开环境编辑器配置客户端证书与全局执行选项" />
+                            </StackPanel>
+                        </Grid>
+                        <TabView Grid.Row="2" IsAddTabButtonVisible="False" TabWidthMode="SizeToContent" SelectedIndex="{Binding Editor.SelectedTabIndex, Mode=TwoWay}">
+                            <TabViewItem Header="Auth" IsClosable="False">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Spacing="8" Padding="0,6">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="类型" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" Width="60" />
+                                            <ComboBox Width="160" ItemsSource="{Binding Editor.AuthTypeLabels}" SelectedIndex="{Binding Editor.SelectedAuthTypeIndex, Mode=TwoWay}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{Binding Editor.IsBearerAuth, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Token" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" Width="60" />
+                                            <TextBox Width="380" Text="{Binding Editor.BearerToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="支持 {{token}}" FontFamily="{StaticResource MonoFontFamily}" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="8" Visibility="{Binding Editor.IsBasicAuth, Converter={StaticResource BoolToVis}}">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="Username" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" Width="60" />
+                                                <TextBox Width="380" Text="{Binding Editor.BasicUsername, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFontFamily}" />
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="Password" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" Width="60" />
+                                                <PasswordBox Width="380" Password="{Binding Editor.BasicPassword, Mode=TwoWay}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <StackPanel Spacing="8" Visibility="{Binding Editor.IsApiKeyAuth, Converter={StaticResource BoolToVis}}">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="Key" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" Width="60" />
+                                                <TextBox Width="380" Text="{Binding Editor.ApiKeyKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="X-API-Key" FontFamily="{StaticResource MonoFontFamily}" />
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="Value" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" Width="60" />
+                                                <TextBox Width="380" Text="{Binding Editor.ApiKeyValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="支持 {{token}}" FontFamily="{StaticResource MonoFontFamily}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabViewItem>
+                            <TabViewItem Header="Params" IsClosable="False">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Spacing="4" Padding="0,6">
+                                        <TextBlock Text="启用且有 key 的参数会拼入 URL；含 {{var}} 的片段不编码。" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" />
+                                        <ItemsControl ItemsSource="{Binding Editor.QueryRows}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,2">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="2*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <CheckBox Grid.Column="0" IsChecked="{Binding Enabled, Mode=TwoWay}" ToolTipService.ToolTip="启用查询参数" VerticalAlignment="Center" />
+                                                        <TextBox Grid.Column="1" Text="{Binding Key, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Key" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,6,0" />
+                                                        <TextBox Grid.Column="2" Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Value，可用 {{var}}" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,6,0" />
+                                                        <Button Grid.Column="3" Content="删除" Command="{Binding RemoveCommand}" Style="{StaticResource GhostButtonStyle}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabViewItem>
+                            <TabViewItem Header="Headers" IsClosable="False">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Spacing="4" Padding="0,6">
+                                        <TextBlock Text="空 key 行忽略；禁用行保留但不发送。" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" />
+                                        <ItemsControl ItemsSource="{Binding Editor.HeaderRows}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,2">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="2*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <CheckBox Grid.Column="0" IsChecked="{Binding Enabled, Mode=TwoWay}" ToolTipService.ToolTip="启用请求头" VerticalAlignment="Center" />
+                                                        <TextBox Grid.Column="1" Text="{Binding Key, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Key" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,6,0" />
+                                                        <TextBox Grid.Column="2" Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Value，可用 {{var}}" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,6,0" />
+                                                        <Button Grid.Column="3" Content="删除" Command="{Binding RemoveCommand}" Style="{StaticResource GhostButtonStyle}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabViewItem>
+                            <TabViewItem Header="Body" IsClosable="False">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Spacing="8" Padding="0,6">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="模式" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" />
+                                            <ComboBox Width="150" ItemsSource="{Binding Editor.BodyModeLabels}" SelectedIndex="{Binding Editor.SelectedBodyModeIndex, Mode=TwoWay}" IsEnabled="{Binding Editor.IsBodyEnabled}" />
+                                            <TextBlock Text="GET/HEAD 请求不发送请求体" VerticalAlignment="Center" Foreground="{ThemeResource AppWarnFgBrush}" FontSize="12" Visibility="{Binding Editor.IsBodyDisabled, Converter={StaticResource BoolToVis}}" />
+                                        </StackPanel>
+                                        <TextBox AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="140" MaxHeight="220" FontFamily="{StaticResource MonoFontFamily}" Text="{Binding Editor.Body, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="请求体原文，支持 {{var}}" IsEnabled="{Binding Editor.IsBodyEnabled}" Visibility="{Binding Editor.IsRawBody, Converter={StaticResource BoolToVis}}" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+                                        <StackPanel Spacing="4" Visibility="{Binding Editor.IsUrlEncodedBody, Converter={StaticResource BoolToVis}}" IsHitTestVisible="{Binding Editor.IsBodyEnabled}">
+                                            <TextBlock Text="发送时按 application/x-www-form-urlencoded 编码，并覆盖手写的 Content-Type。" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                                            <ItemsControl ItemsSource="{Binding Editor.UrlEncodedRows}" IsEnabled="{Binding Editor.IsBodyEnabled}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Margin="0,2">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="2*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <CheckBox Grid.Column="0" IsChecked="{Binding Enabled, Mode=TwoWay}" ToolTipService.ToolTip="启用表单字段" VerticalAlignment="Center" />
+                                                            <TextBox Grid.Column="1" Text="{Binding Key, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="字段名" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,6,0" />
+                                                            <TextBox Grid.Column="2" Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="值，可用 {{var}}" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,6,0" />
+                                                            <Button Grid.Column="3" Content="删除" Command="{Binding RemoveCommand}" Style="{StaticResource GhostButtonStyle}" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                        <StackPanel Spacing="4" Visibility="{Binding Editor.IsFormDataBody, Converter={StaticResource BoolToVis}}" IsHitTestVisible="{Binding Editor.IsBodyEnabled}">
+                                            <TextBlock Text="文件只保存本机路径，不会把文件内容写入数据库。" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                                            <ItemsControl ItemsSource="{Binding Editor.FormFieldRows}" IsEnabled="{Binding Editor.IsBodyEnabled}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Margin="0,2">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="1.2*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="1.8*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <CheckBox Grid.Column="0" IsChecked="{Binding Enabled, Mode=TwoWay}" ToolTipService.ToolTip="启用表单字段" VerticalAlignment="Top" />
+                                                            <TextBox Grid.Column="1" Text="{Binding Key, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="字段名" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,6,0" />
+                                                            <ComboBox Grid.Column="2" Width="84" ItemsSource="{Binding TypeLabels}" SelectedIndex="{Binding TypeIndex, Mode=TwoWay}" Margin="0,0,6,0" />
+                                                            <StackPanel Grid.Column="3" Spacing="4">
+                                                                <TextBox Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="值，可用 {{var}}" FontFamily="{StaticResource MonoFontFamily}" Visibility="{Binding IsText, Converter={StaticResource BoolToVis}}" />
+                                                                <StackPanel Spacing="4" Visibility="{Binding IsFile, Converter={StaticResource BoolToVis}}">
+                                                                    <Grid>
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="*" />
+                                                                            <ColumnDefinition Width="Auto" />
+                                                                        </Grid.ColumnDefinitions>
+                                                                        <TextBox Grid.Column="0" Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="文件路径" FontFamily="{StaticResource MonoFontFamily}" />
+                                                                        <Button Grid.Column="1" Content="选择文件" Command="{Binding PickFileCommand}" Style="{StaticResource GhostButtonStyle}" Margin="4,0,0,0" />
+                                                                    </Grid>
+                                                                    <Grid>
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="*" />
+                                                                            <ColumnDefinition Width="*" />
+                                                                        </Grid.ColumnDefinitions>
+                                                                        <TextBox Grid.Column="0" Text="{Binding FileName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="文件名" Margin="0,0,4,0" />
+                                                                        <TextBox Grid.Column="1" Text="{Binding ContentType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Content-Type" />
+                                                                    </Grid>
+                                                                </StackPanel>
+                                                            </StackPanel>
+                                                            <Button Grid.Column="4" Content="删除" Command="{Binding RemoveCommand}" Style="{StaticResource GhostButtonStyle}" VerticalAlignment="Top" Margin="6,0,0,0" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabViewItem>
+                            <TabViewItem Header="提取" IsClosable="False">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Spacing="6" Padding="0,6">
+                                        <TextBlock Text="响应成功且为 JSON 时，按 JSONPath 写入当前环境。例如 $.data.token" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                                        <ItemsControl ItemsSource="{Binding Editor.ExtractorRows}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,2">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <CheckBox Grid.Column="0" IsChecked="{Binding Enabled, Mode=TwoWay}" ToolTipService.ToolTip="启用提取规则" VerticalAlignment="Center" />
+                                                        <TextBox Grid.Column="1" Text="{Binding Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="JSONPath，如 $.data.token" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,6,0" />
+                                                        <TextBox Grid.Column="2" Text="{Binding Variable, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="变量名" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,6,0" />
+                                                        <Button Grid.Column="3" Content="删除" Command="{Binding RemoveCommand}" Style="{StaticResource GhostButtonStyle}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Border Style="{StaticResource CardStyle}" Padding="8" Visibility="{Binding Editor.HasExtractionPreview, Converter={StaticResource BoolToVis}}">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="提取试算（当前响应）" FontSize="12" Foreground="{ThemeResource AppMutedBrush}" />
+                                                <TextBlock Text="{Binding Editor.ExtractionPreviewText}" FontFamily="{StaticResource MonoFontFamily}" FontSize="12" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabViewItem>
+                        </TabView>
+                    </Grid>
+                </Border>
+
+                <!-- 运行结果面板 -->
+                <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,0,0,10" MaxHeight="230" Visibility="{Binding RunPanel.IsVisible, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="运行结果" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <Border CornerRadius="6" Padding="6,2" Background="{Binding RunPanel.Tone, Converter={StaticResource ToneToBrush}, ConverterParameter=bg}">
+                                    <TextBlock Text="{Binding RunPanel.StatusLabel}" FontSize="11" Foreground="{Binding RunPanel.Tone, Converter={StaticResource ToneToBrush}, ConverterParameter=fg}" />
+                                </Border>
+                                <TextBlock Text="{Binding RunPanel.Summary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <ProgressRing IsActive="{Binding RunPanel.IsRunning}" Width="18" Height="18" Visibility="{Binding RunPanel.IsRunning, Converter={StaticResource BoolToVis}}" />
+                                <Button Content="中止运行" Command="{Binding AbortRunCommand}" Style="{StaticResource DangerButtonStyle}" Visibility="{Binding RunPanel.IsRunning, Converter={StaticResource BoolToVis}}" />
+                                <Button Content="关闭" Command="{Binding CloseRunPanelCommand}" Style="{StaticResource GhostButtonStyle}" Visibility="{Binding RunPanel.IsRunning, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Grid.Row="1" Text="等待第一步开始…" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" Margin="0,6,0,0" Visibility="{Binding RunPanel.ShowNoSteps, Converter={StaticResource BoolToVis}}" />
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
+                            <ItemsControl ItemsSource="{Binding RunPanel.Steps}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="6" BorderBrush="{ThemeResource AppLineBrush}" BorderThickness="1" Padding="8,6" Margin="0,0,0,4">
+                                            <StackPanel Spacing="4">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.Column="0" CornerRadius="6" Padding="5,1" Background="{Binding MethodTone, Converter={StaticResource ToneToBrush}, ConverterParameter=bg}" Margin="0,0,6,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding MethodLabel}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding MethodTone, Converter={StaticResource ToneToBrush}, ConverterParameter=fg}" />
+                                                    </Border>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" />
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding BinaryInfo}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{ThemeResource AppMutedBrush}" Visibility="{Binding HasBinaryInfo, Converter={StaticResource BoolToVis}}" />
+                                                        <TextBlock Text="{Binding Error}" Foreground="{Binding StepStatusTone, Converter={StaticResource ToneToBrush}, ConverterParameter=fg}" FontSize="11" TextWrapping="Wrap" Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" />
+                                                    </StackPanel>
+                                                    <Border Grid.Column="3" CornerRadius="6" Padding="6,1" Background="{Binding StepStatusTone, Converter={StaticResource ToneToBrush}, ConverterParameter=bg}" Margin="0,0,6,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding StepStatusLabel}" FontSize="11" Foreground="{Binding StepStatusTone, Converter={StaticResource ToneToBrush}, ConverterParameter=fg}" />
+                                                    </Border>
+                                                    <TextBlock Grid.Column="4" Text="{Binding StatusText}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{ThemeResource AppMutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                    <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding DurationText}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{ThemeResource AppMutedBrush}" VerticalAlignment="Center" />
+                                                        <Button Content="{Binding ExtractToggleLabel}" Command="{Binding ToggleExtractCommand}" Style="{StaticResource GhostButtonStyle}" FontSize="11" Padding="6,2" />
+                                                    </StackPanel>
+                                                </Grid>
+                                                <StackPanel Visibility="{Binding IsExtractExpanded, Converter={StaticResource BoolToVis}}" Margin="2,2,0,0" Spacing="2">
+                                                    <ItemsControl ItemsSource="{Binding ExtractionHits}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock Text="{Binding Text}" Foreground="{Binding Tone, Converter={StaticResource ToneToBrush}, ConverterParameter=fg}" FontSize="11" TextWrapping="Wrap" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <TextBlock Text="该步骤没有提取结果" Foreground="{ThemeResource AppMutedBrush}" FontSize="11" Visibility="{Binding ShowExtractEmpty, Converter={StaticResource BoolToVis}}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- 响应区 -->
+                <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="响应" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
+                                <Border CornerRadius="6" Padding="6,1" Background="{Binding Response.StatusTone, Converter={StaticResource ToneToBrush}, ConverterParameter=bg}" Visibility="{Binding Response.HasResponse, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding Response.StatusBadgeText}" FontFamily="{StaticResource MonoFontFamily}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding Response.StatusTone, Converter={StaticResource ToneToBrush}, ConverterParameter=fg}" />
+                                </Border>
+                                <TextBlock Text="{Binding Response.StatusLine}" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" Visibility="{Binding Response.HasResponse, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="{Binding Response.DurationText}" FontFamily="{StaticResource MonoFontFamily}" FontSize="12" Foreground="{ThemeResource AppMutedBrush}" VerticalAlignment="Center" Visibility="{Binding Response.HasResponse, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="{Binding Response.SizeText}" FontFamily="{StaticResource MonoFontFamily}" FontSize="12" Foreground="{ThemeResource AppMutedBrush}" VerticalAlignment="Center" Visibility="{Binding Response.HasResponse, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="{Binding Response.FinalUrl}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="{ThemeResource AppMutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="340" ToolTipService.ToolTip="{Binding Response.FinalUrl}" Visibility="{Binding Response.HasFinalUrl, Converter={StaticResource BoolToVis}}" />
+                                <Border CornerRadius="6" Padding="6,1" Background="{ThemeResource AppSoftBrush}" Visibility="{Binding Response.IsSending, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="发送中" FontSize="11" Foreground="{ThemeResource AppMutedBrush}" />
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Content="{Binding Response.PrettyToggleLabel}" Command="{Binding TogglePrettyCommand}" Style="{StaticResource GhostButtonStyle}" ToolTipService.ToolTip="切换格式化显示与原始文本" Visibility="{Binding Response.HasResponse, Converter={StaticResource BoolToVis}}" />
+                                <Button Content="{Binding Response.SaveButtonLabel}" Command="{Binding SaveResponseFileCommand}" Style="{StaticResource GhostButtonStyle}" Visibility="{Binding Response.HasResponse, Converter={StaticResource BoolToVis}}" />
+                                <Button Content="提取到变量" Command="{Binding OpenExtractDialogCommand}" Style="{StaticResource GhostButtonStyle}" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Grid.Row="1" Spacing="4" Margin="0,8,0,0">
+                            <Border CornerRadius="6" Padding="8,6" Background="{ThemeResource AppWarnBgBrush}" Visibility="{Binding Response.HasCancelNotice, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding Response.CancelNotice}" Foreground="{ThemeResource AppWarnFgBrush}" />
+                            </Border>
+                            <Border CornerRadius="6" Padding="8,6" Background="{ThemeResource AppDangerBgBrush}" BorderBrush="{ThemeResource AppDangerBorderBrush}" BorderThickness="1" Visibility="{Binding Response.HasError, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding Response.ErrorText}" Foreground="{ThemeResource AppDangerFgBrush}" TextWrapping="Wrap" />
+                            </Border>
+                            <Border CornerRadius="6" Padding="8,6" Background="{ThemeResource AppDangerBgBrush}" Visibility="{Binding Response.HasBodyError, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding Response.BodyError}" Foreground="{ThemeResource AppDangerFgBrush}" TextWrapping="Wrap" />
+                            </Border>
+                            <StackPanel Visibility="{Binding Response.HasExtractionHits, Converter={StaticResource BoolToVis}}" Spacing="2">
+                                <ItemsControl ItemsSource="{Binding Response.ExtractionHits}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Text}" Foreground="{Binding Tone, Converter={StaticResource ToneToBrush}, ConverterParameter=fg}" FontSize="12" TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" Margin="0,8,0,4" Visibility="{Binding Response.HasResponse, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{Binding Response.CanSearch, Converter={StaticResource BoolToVis}}">
+                                <TextBox x:Name="ResponseSearchBox" Width="220" PlaceholderText="搜索响应" Text="{Binding Response.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" KeyDown="OnResponseSearchKeyDown" />
+                                <Button Content="上一个" Command="{Binding SearchPreviousCommand}" Style="{StaticResource GhostButtonStyle}" />
+                                <Button Content="下一个" Command="{Binding SearchNextCommand}" Style="{StaticResource GhostButtonStyle}" />
+                                <TextBlock Text="{Binding Response.SearchMatchText}" FontFamily="{StaticResource MonoFontFamily}" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" />
+                                <TextBlock Text="{Binding Response.SearchPositionText}" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" />
+                                <TextBlock Text="Enter 下一个 · Shift+Enter 上一个" FontSize="11" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Grid.Row="3" Text="发送请求后在这里查看响应。" Foreground="{ThemeResource AppMutedBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding Response.ShowEmptyState, Converter={StaticResource BoolToVis}}" />
+                        <TabView Grid.Row="3" IsAddTabButtonVisible="False" TabWidthMode="SizeToContent" SelectedIndex="{Binding Response.SelectedTabIndex, Mode=TwoWay}" Visibility="{Binding Response.HasResponse, Converter={StaticResource BoolToVis}}">
+                            <TabViewItem Header="Body" IsClosable="False">
+                                <Grid>
+                                    <Border CornerRadius="6" BorderBrush="{ThemeResource AppLineBrush}" BorderThickness="1" Background="{ThemeResource AppCodeBgBrush}" Padding="10" Visibility="{Binding Response.IsBinary, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="二进制响应不会在编辑器中打开，只可保存原始字节。" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Response.BinaryMediaType}" FontFamily="{StaticResource MonoFontFamily}" />
+                                            <TextBlock Text="{Binding Response.BinarySizeText}" FontFamily="{StaticResource MonoFontFamily}" Foreground="{ThemeResource AppMutedBrush}" />
+                                            <Button Content="保存原始响应" Command="{Binding SaveResponseFileCommand}" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Left" />
+                                        </StackPanel>
+                                    </Border>
+                                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Visibility="{Binding Response.IsBinary, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}">
+                                        <controls:HighlightTextView Text="{Binding Response.BodyText}" Query="{Binding Response.SearchQuery}" CurrentIndex="{Binding Response.HighlightCurrentIndex}" FontFamily="{StaticResource MonoFontFamily}" FontSize="13" />
+                                    </ScrollViewer>
+                                </Grid>
+                            </TabViewItem>
+                            <TabViewItem Header="Headers" IsClosable="False">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                                    <TextBlock Text="{Binding Response.HeadersText}" FontFamily="{StaticResource MonoFontFamily}" FontSize="12" TextWrapping="NoWrap" IsTextSelectionEnabled="True" />
+                                </ScrollViewer>
+                            </TabViewItem>
+                            <TabViewItem Header="Redirects" IsClosable="False" Visibility="{Binding Response.HasRedirects, Converter={StaticResource BoolToVis}}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding Response.RedirectLines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" FontFamily="{StaticResource MonoFontFamily}" FontSize="12" TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </TabViewItem>
+                            <TabViewItem Header="Set-Cookie" IsClosable="False" Visibility="{Binding Response.HasSetCookies, Converter={StaticResource BoolToVis}}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding Response.SetCookieLines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" FontFamily="{StaticResource MonoFontFamily}" FontSize="12" TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </TabViewItem>
+                        </TabView>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- 底部提示条（Toast） -->
+        <Border Grid.Row="0" Grid.RowSpan="3" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24" Padding="14,10" CornerRadius="10" Background="{Binding ToastTone, Converter={StaticResource ToneToBrush}, ConverterParameter=bg}" BorderBrush="{Binding ToastTone, Converter={StaticResource ToneToBrush}, ConverterParameter=border}" BorderThickness="1" Visibility="{Binding IsToastVisible, Converter={StaticResource BoolToVis}}">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="{Binding ToastMessage}" Foreground="{Binding ToastTone, Converter={StaticResource ToneToBrush}, ConverterParameter=fg}" TextWrapping="Wrap" MaxWidth="560" VerticalAlignment="Center" />
+                <Button Content="关闭" Command="{Binding DismissToastCommand}" Style="{StaticResource GhostButtonStyle}" FontSize="11" />
+            </StackPanel>
+        </Border>
+
+        <!-- 启动加载 / 失败遮罩 -->
+        <Border Grid.Row="0" Grid.RowSpan="3" Background="{ThemeResource AppBackdropBrush}" Visibility="{Binding IsInitialized, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}">
+            <Border Style="{StaticResource CardStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24" MinWidth="380">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="正在加载本地数据…" FontWeight="SemiBold" HorizontalAlignment="Center" Visibility="{Binding IsStartupLoadingVisible, Converter={StaticResource BoolToVis}}" />
+                    <StackPanel Spacing="10" Visibility="{Binding IsStartupErrorVisible, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="启动失败" FontWeight="SemiBold" FontSize="16" />
+                        <TextBlock Text="{Binding StartupError}" TextWrapping="Wrap" Foreground="{ThemeResource AppDangerFgBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                            <Button Content="重试" Command="{Binding RetryInitializeCommand}" Style="{StaticResource AccentButtonStyle}" />
+                            <Button Content="退出" Command="{Binding ExitCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- P-02 环境编辑器 -->
+        <ContentDialog
+            x:Name="EnvEditorDialog"
+            Title="{Binding EnvEditor.Title}"
+            PrimaryButtonText="保存"
+            CloseButtonText="关闭"
+            DefaultButton="Close"
+            PrimaryButtonClick="OnEnvEditorSaveClick"
+            CloseButtonClick="OnEnvEditorCloseClick"
+            Closed="OnDialogClosed">
+            <ContentDialog.Resources>
+                <x:Double x:Key="ContentDialogMaxWidth">800</x:Double>
+            </ContentDialog.Resources>
+            <ScrollViewer MaxHeight="520" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="10" MinWidth="720">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="名称" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" />
+                        <TextBox Text="{Binding EnvEditor.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="环境名称" />
+                    </StackPanel>
+                    <Border CornerRadius="6" Padding="8" Background="{ThemeResource AppDangerBgBrush}" Visibility="{Binding EnvEditor.HasError, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding EnvEditor.ErrorText}" Foreground="{ThemeResource AppDangerFgBrush}" TextWrapping="Wrap" />
+                    </Border>
+                    <Border CornerRadius="6" Padding="8" Background="{ThemeResource AppAccentSoftBrush}" Visibility="{Binding EnvEditor.HasInfo, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding EnvEditor.InfoText}" TextWrapping="Wrap" />
+                    </Border>
+                    <TextBlock Text="变量" FontWeight="SemiBold" />
+                    <ItemsControl ItemsSource="{Binding EnvEditor.Variables}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" Text="{Binding Key, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="key，如 baseUrl" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,6,0" />
+                                    <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="value" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,6,0" />
+                                    <Button Grid.Column="2" Content="删除" Command="{Binding RemoveCommand}" Style="{StaticResource GhostButtonStyle}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="Cookie 罐" FontWeight="SemiBold" Margin="0,6,0,0" />
+                    <CheckBox Content="跟随该环境的 Cookie" IsChecked="{Binding EnvEditor.CookiesEnabled, Mode=TwoWay}" />
+                    <TextBlock Text="响应里的 Set-Cookie 会写入这里，下次请求自动带上。请求头里手写的 Cookie 优先。域名留空的手工条目不会发送。" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding EnvEditor.Cookies}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.1*" />
+                                        <ColumnDefinition Width="1.1*" />
+                                        <ColumnDefinition Width="1.1*" />
+                                        <ColumnDefinition Width="0.8*" />
+                                        <ColumnDefinition Width="1*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="name" Margin="0,0,4,0" />
+                                    <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="value" Margin="0,0,4,0" />
+                                    <TextBox Grid.Column="2" Text="{Binding Domain, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="domain" Margin="0,0,4,0" />
+                                    <TextBox Grid.Column="3" Text="{Binding Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="path" Margin="0,0,4,0" />
+                                    <TextBox Grid.Column="4" Text="{Binding ExpiresText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="过期毫秒或空" Margin="0,0,4,0" />
+                                    <CheckBox Grid.Column="5" Content="Secure" IsChecked="{Binding Secure, Mode=TwoWay}" MinWidth="0" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                    <CheckBox Grid.Column="6" Content="HostOnly" IsChecked="{Binding HostOnly, Mode=TwoWay}" MinWidth="0" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                    <Button Grid.Column="7" Content="删除" Command="{Binding RemoveCommand}" Style="{StaticResource GhostButtonStyle}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="客户端证书" FontWeight="SemiBold" Margin="0,6,0,0" />
+                    <TextBlock Text="证书路径会随环境保存。口令只留在本次运行的内存里，不会写入数据库。" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="证书" Width="64" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" />
+                        <TextBox Grid.Column="1" Text="{Binding EnvEditor.CertPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" PlaceholderText="文件路径" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,6,0" />
+                        <Button Grid.Column="2" Content="选择证书" Command="{Binding EnvEditor.PickCertCommand}" Style="{StaticResource GhostButtonStyle}" />
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="私钥" Width="64" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" />
+                        <TextBox Grid.Column="1" Text="{Binding EnvEditor.KeyPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" PlaceholderText="文件路径" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,6,0" />
+                        <Button Grid.Column="2" Content="选择私钥" Command="{Binding EnvEditor.PickKeyCommand}" Style="{StaticResource GhostButtonStyle}" />
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="CA" Width="64" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" />
+                        <TextBox Grid.Column="1" Text="{Binding EnvEditor.CaPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" PlaceholderText="文件路径" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,6,0" />
+                        <Button Grid.Column="2" Content="选择 CA" Command="{Binding EnvEditor.PickCaCommand}" Style="{StaticResource GhostButtonStyle}" />
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="口令" Width="64" VerticalAlignment="Center" Foreground="{ThemeResource AppMutedBrush}" />
+                        <PasswordBox Grid.Column="1" Password="{Binding EnvEditor.Passphrase, Mode=TwoWay}" PlaceholderText="客户端证书口令（仅内存）" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                        <Button Content="删除环境" Command="{Binding EnvEditor.DeleteCommand}" Style="{StaticResource DangerButtonStyle}" ToolTipService.ToolTip="至少保留一个环境；由 Core 守卫拦截" />
+                        <Button Content="导出环境" Command="{Binding EnvEditor.ExportCommand}" Style="{StaticResource GhostButtonStyle}" />
+                        <TextBlock Text="Ctrl+S 保存 · Esc 关闭" FontSize="11" Foreground="{ThemeResource AppMutedBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </ContentDialog>
+
+        <!-- P-03 cURL 导入 -->
+        <ContentDialog
+            x:Name="CurlImportDialog"
+            Title="导入 cURL"
+            PrimaryButtonText="导入"
+            CloseButtonText="取消"
+            DefaultButton="Primary"
+            PrimaryButtonClick="OnCurlImportPrimaryClick"
+            CloseButtonClick="OnCurlImportCloseClick"
+            Closed="OnDialogClosed">
+            <StackPanel Spacing="8" MinWidth="540">
+                <Border CornerRadius="6" Padding="8" Background="{ThemeResource AppDangerBgBrush}" Visibility="{Binding CurlImport.HasError, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding CurlImport.ErrorText}" Foreground="{ThemeResource AppDangerFgBrush}" TextWrapping="Wrap" />
+                </Border>
+                <TextBox AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="150" MaxHeight="230" FontFamily="{StaticResource MonoFontFamily}" Text="{Binding CurlImport.Command, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="粘贴 curl 命令，支持 -X -H -d --data-raw -F 和反斜杠续行" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+                <TextBlock Text="Ctrl+S 导入 · Esc 关闭；导入后回填编辑器，不自动保存请求项" FontSize="11" Foreground="{ThemeResource AppMutedBrush}" />
+            </StackPanel>
+        </ContentDialog>
+
+        <!-- P-04 提取到变量 -->
+        <ContentDialog
+            x:Name="ExtractDialog"
+            Title="提取到变量"
+            PrimaryButtonText="写入当前环境"
+            CloseButtonText="取消"
+            DefaultButton="Primary"
+            PrimaryButtonClick="OnExtractPrimaryClick"
+            CloseButtonClick="OnExtractCloseClick"
+            Closed="OnDialogClosed">
+            <StackPanel Spacing="8" MinWidth="440">
+                <Border CornerRadius="6" Padding="8" Background="{ThemeResource AppDangerBgBrush}" Visibility="{Binding ExtractDialog.HasError, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding ExtractDialog.ErrorText}" Foreground="{ThemeResource AppDangerFgBrush}" TextWrapping="Wrap" />
+                </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="JSONPath" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" />
+                    <TextBox Text="{Binding ExtractDialog.Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="$.data.token" FontFamily="{StaticResource MonoFontFamily}" />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="变量名" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" />
+                    <TextBox Text="{Binding ExtractDialog.Variable, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="token" FontFamily="{StaticResource MonoFontFamily}" />
+                </StackPanel>
+                <TextBlock Text="命中后写入当前激活环境的变量；Esc 关闭" FontSize="11" Foreground="{ThemeResource AppMutedBrush}" />
+            </StackPanel>
+        </ContentDialog>
+
+        <!-- P-05 确认对话框 -->
+        <ContentDialog
+            x:Name="ConfirmDialog"
+            Title="{Binding Confirm.Title}"
+            PrimaryButtonText="{Binding Confirm.ConfirmLabel}"
+            CloseButtonText="{Binding Confirm.CancelLabel}"
+            DefaultButton="Close"
+            PrimaryButtonClick="OnConfirmPrimaryClick"
+            CloseButtonClick="OnConfirmCloseClick"
+            Closed="OnDialogClosed">
+            <TextBlock Text="{Binding Confirm.Message}" TextWrapping="Wrap" MinWidth="440" MaxWidth="540" />
+        </ContentDialog>
+
+        <!-- 通用文本/选择输入 -->
+        <ContentDialog
+            x:Name="PromptDialog"
+            Title="{Binding Prompt.Title}"
+            PrimaryButtonText="{Binding Prompt.ConfirmLabel}"
+            CloseButtonText="{Binding Prompt.CancelLabel}"
+            DefaultButton="Primary"
+            PrimaryButtonClick="OnPromptPrimaryClick"
+            CloseButtonClick="OnPromptCloseClick"
+            Closed="OnDialogClosed">
+            <StackPanel Spacing="8" MinWidth="440">
+                <TextBlock Text="{Binding Prompt.Message}" TextWrapping="Wrap" Visibility="{Binding Prompt.HasMessage, Converter={StaticResource BoolToVis}}" />
+                <StackPanel Spacing="4" Visibility="{Binding Prompt.HasChoice, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding Prompt.ChoiceLabel}" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" Visibility="{Binding Prompt.HasChoiceLabel, Converter={StaticResource BoolToVis}}" />
+                    <ComboBox ItemsSource="{Binding Prompt.ChoiceOptions}" SelectedIndex="{Binding Prompt.SelectedChoiceIndex, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Spacing="4" Visibility="{Binding Prompt.HasInput, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding Prompt.InputLabel}" Foreground="{ThemeResource AppMutedBrush}" FontSize="12" Visibility="{Binding Prompt.HasInputLabel, Converter={StaticResource BoolToVis}}" />
+                    <TextBox Text="{Binding Prompt.InputValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{Binding Prompt.InputPlaceholder}" />
+                </StackPanel>
+            </StackPanel>
+        </ContentDialog>
+    </Grid>
+</Window>
