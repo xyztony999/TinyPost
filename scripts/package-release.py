@@ -412,6 +412,10 @@ def write_checksums(version: str, targets: list[str], out_root: Path) -> None:
 
 
 def main() -> int:
+    # Windows CI 控制台默认代码页（cp1252）无法编码中文输出，统一改为 UTF-8
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="TinyPost 三平台发布打包（setup exe/zip + deb/rpm）")
     parser.add_argument("--version", help="版本号（默认读取 package.json）")
     parser.add_argument("--output", default=str(DEFAULT_OUT), help="产物输出目录")
