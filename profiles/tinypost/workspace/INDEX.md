@@ -77,8 +77,6 @@ reference:
     path: "01-solution/common-spec/04-business-enum.md"
   - title: "选择服务池"
     path: "01-solution/common-spec/05-select-service-pool.md"
-  - title: "交叉核对脚本（可复现证据）"
-    path: "05-reports/verify-crosscheck.mjs"
 
 modules:
   # tinypost：v0.2.0 Electron 基线，已退役（2026-12-19 由 tinypost-client 双端拆分取代）

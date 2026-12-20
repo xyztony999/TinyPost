@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "版本号（如 0.3.0），留空则读取 package.json"
+        description: "版本号（如 0.4.0），留空则读取 dotnet/Directory.Build.props"
         required: false
         type: string
 
@@ -33,7 +33,7 @@ jobs:
           elif [ "${{ github.ref_type }}" = "tag" ]; then
             VER="${GITHUB_REF_NAME#v}"
           else
-            VER=$(python3 -c "import json;print(json.load(open('package.json', encoding='utf-8'))['version'])")
+            VER=$(python3 -c "import re;print(re.search(r'<Version>\s*([^<]+?)\s*</Version>', open('dotnet/Directory.Build.props', encoding='utf-8').read()).group(1))")
           fi
           echo "version=$VER" >> "$GITHUB_OUTPUT"
           echo "tag=v$VER" >> "$GITHUB_OUTPUT"

@@ -1,5 +1,6 @@
 <Project>
   <PropertyGroup>
+    <!-- 唯一版本源：scripts/package-release.py 与 .github/workflows/release.yml 默认读取这里的 Version -->
     <Version>0.4.0</Version>
   </PropertyGroup>
 </Project>

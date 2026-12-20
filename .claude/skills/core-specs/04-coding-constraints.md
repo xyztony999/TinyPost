@@ -18,22 +18,22 @@
 ## 3. 安全与红线
 
 - 不实现任何遥测、崩溃上报、云同步、自动更新检查或外发统计；唯一网络请求来自用户显式发起的 HTTP 发送。
-- token、密码、Cookie、客户端证书口令不写入日志/错误消息/临时文件；错误消息使用中文可读文案（与旧版一致的语义）。
+- token、密码、Cookie、客户端证书口令不写入日志/错误消息/临时文件；错误消息使用中文可读文案（与契约一致的语义）。
 - TLS insecure 默认 `false`，仅当调用方（UI 用户显式开关）传入 `insecure=true` 时跳过校验。
 - 文件读写路径由调用方注入（对话框选择或默认数据路径），不遍历用户目录。
 
 ## 4. 行为等价纪律
 
-- 纯函数逻辑逐条对照 `src/shared/*.ts`、`src/renderer/src/lib/*.ts` 与其 vitest 用例移植，不自行改变语义：
-  - 变量渲染：`{{var}}` 只替换已定义变量，未定义变量原样保留；作用于 URL/Query/Headers/Body（`src/renderer/src/lib/vars.ts`、`prepareRequest.ts`、`query.ts`、`auth.ts`）
-  - JSONPath：`src/shared/jsonpath.ts`
-  - Cookie：`src/shared/cookies.ts`（按 URL 匹配、domain/path/过期、按环境隔离）
-  - 导入导出：`src/shared/curl.ts`、`src/renderer/src/lib/postmanImport.ts`、`importFile.ts`、`src/shared/portable.ts`
-  - 体编码与 Content-Type：`multipart.ts`、`urlencoded.ts`、`contentType.ts`、`xml.ts`
-  - 请求元数据与排序：`requestMeta.ts`、`requestOrder.ts`
-  - 集合运行语义：`src/renderer/src/lib/collectionRun.ts`（串行、非 2xx/二进制即止、提取写回）
+- 纯函数逻辑保持既有语义（以 D3 契约 §3 清单与 `tests/TinyPost.Core.Tests` 既有用例为准），不自行改变语义：
+  - 变量渲染：`{{var}}` 只替换已定义变量，未定义变量原样保留；作用于 URL/Query/Headers/Body
+  - JSONPath：按契约约定的语法提取
+  - Cookie：按 URL 匹配、domain/path/过期、按环境隔离
+  - 导入导出：cURL 解析、Postman 导入、便携备份
+  - 体编码与 Content-Type：multipart、urlencoded、contentType、xml
+  - 请求元数据与排序：requestMeta、requestOrder
+  - 集合运行语义：串行、非 2xx/二进制即止、提取写回
 - 涉及日期的行为（`created_at` 默认 `datetime('now','localtime')`）保持本地时间字符串格式 `YYYY-MM-DD HH:MM:SS`。
-- ID 生成：沿用以 SQLite 自增主键为主；若有请求 ID（UUID 字符串）按原格式生成。
+- ID 生成：沿用以 SQLite 自增主键为主；若有请求 ID（UUID 字符串）按契约格式生成。
 
 ## 5. 错误处理
 

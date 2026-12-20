@@ -27,7 +27,7 @@ tools: Agent, Read, Write, Edit, Bash, Skill
 | D1 应用架构 | `{ws.architecture}/application-arch.md` 等 | 模块边界与平台支撑能力 |
 | 本栈规约 | `skills/desktop-specs/SKILL.md` 及 01~03 分册 | 组件映射、工程模板、UI 约定 |
 | 业务规则 | 激活 profile 的 `rules/tinypost-business-rules.md` | TP-BR 红线与业务语义 |
-| 既有 UI 参考（只读） | `src/renderer/src/App.tsx`、`components/*`、`lib/*`、`App.css` | as-built 视觉/交互参考（墨水与纸令牌、快捷键、文案） |
+| 既有 UI 实现（只读） | `{stack.frontend_root}/src/TinyPost.App.Shared`、`TinyPost.WinUI`、`TinyPost.Avalonia` | 既有页面/组件/样式与文案（墨水与纸令牌、快捷键、交互约定；新增页面沿用） |
 
 ## 目录与门禁（固定约定）
 
@@ -39,7 +39,7 @@ tools: Agent, Read, Write, Edit, Bash, Skill
 - 构建门禁（仓根执行，必须绿）：
   `dotnet build dotnet/Clients/TinyPost.Clients.sln --nologo && dotnet test dotnet/Clients/TinyPost.Clients.sln --nologo --no-build`
 
-## 任务拆解（写入 `{CLIENT_ROOT}/tasks.md`）
+## 任务拆解（写入 `{stack.frontend_root}/tasks.md`）
 
 | 任务 | 输入 | 输出 | 说明 |
 |------|------|------|------|

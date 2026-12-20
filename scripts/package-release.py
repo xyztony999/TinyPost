@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import io
-import json
 import os
 import re
 import shutil
@@ -77,8 +76,10 @@ def read_version(arg: str | None) -> str:
     if arg:
         version = arg.strip()
     else:
-        pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
-        version = str(pkg.get("version", "0.0.0"))
+        # 唯一版本源：dotnet/Directory.Build.props 的 <Version>
+        props = (ROOT / "dotnet" / "Directory.Build.props").read_text(encoding="utf-8")
+        match = re.search(r"<Version>\s*([^<]+?)\s*</Version>", props)
+        version = match.group(1) if match else "0.0.0"
     version = version.lstrip("vV")
     version = re.sub(r"[^0-9A-Za-z._-]", "", version)
     if not version:
@@ -417,7 +418,7 @@ def main() -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="TinyPost 三平台发布打包（setup exe/zip + deb/rpm）")
-    parser.add_argument("--version", help="版本号（默认读取 package.json）")
+    parser.add_argument("--version", help="版本号（默认读取 dotnet/Directory.Build.props）")
     parser.add_argument("--output", default=str(DEFAULT_OUT), help="产物输出目录")
     parser.add_argument("--targets", "--rids", dest="targets", default="win-x64,linux-arm64,linux-x64",
                         help="要构建的目标，逗号分隔：win-x64,linux-arm64,linux-x64")

@@ -10,7 +10,7 @@ D3 契约文档必须把该接口面写到「AI 可直接编码、无需读全�
 
 - 形态：`namespace` + 服务接口（`I*Service`）+ 方法签名（含异步与 `CancellationToken`）+ DTO/record + 枚举 + 错误模型 + 事务/并发语义
 - 禁止：把契约写成 HTTP 路径/JSON 包络（`POST /xxx`、`Result<T>` 包络）；那属于 Web 后端栈，不适用于本栈
-- 持久化兼容：SQLite 5 表 schema、JSON 列结构与便携备份格式必须与 v0.2.0 Electron 版兼容（见 §4）
+- 持久化兼容：SQLite 5 表 schema、JSON 列结构与便携备份格式必须与 v0.2.0 版兼容（见 §4）
 
 ## 2. 文档章节模板（适配引擎 D3 模板）
 
@@ -40,15 +40,15 @@ D3 必须覆盖以下操作（基线 27 个 IPC 通道 + 渲染层纯函数逻�
 
 ## 4. 数据兼容强制项
 
-- **SQLite 文件与默认路径**：文件名 `tinypost.db`；Windows 默认 `%APPDATA%/tinypost/tinypost.db`，Linux 默认 `~/.config/tinypost/tinypost.db`（遵循 `XDG_CONFIG_HOME`）；新客户端必须能直接打开旧 Electron 库。
-- **5 张表**（列名/类型/默认值以仓内 `src/main/db.ts` 为准，D3 需逐列列出并与之一致）：
+- **SQLite 文件与默认路径**：文件名 `tinypost.db`；Windows 默认 `%APPDATA%/tinypost/tinypost.db`，Linux 默认 `~/.config/tinypost/tinypost.db`（遵循 `XDG_CONFIG_HOME`）；新客户端必须能直接打开 v0.2.0 旧库。
+- **5 张表**（列名/类型/默认值以 D3 数据模型（§4）与 v0.2.0 基线文档（`api-tinypost.md`）为准，D3 需逐列列出并与之一致）：
   - `request_history`：id, method, url, request_headers, request_body, status, response_headers, response_body, duration_ms, created_at, auth, query, meta
   - `environments`：id, name (UNIQUE), variables, is_active, created_at, tls, cookies
   - `collections`：id, name, created_at
   - `saved_requests`：id, collection_id, name, method, url, headers, body, auth, query, created_at, meta, sort_order
   - `settings`：key (PK), value
-- **JSON 列格式**：camelCase，与 `src/shared/types.ts` 一致（`headers:[{key,value,enabled}]`、`auth:{type,...}`、`query:[...]`、`meta:{runEnabled,extractors,formFields,urlencodedFields,bodyMode}`、`variables:[{key,value}]`、`tls:{certPath,keyPath,caPath}`、`cookies:{enabled,items:[...]}`）；序列化省略值为 null 的可选字段，解析时缺省值与原实现一致。
-- **便携备份**：`PORTABLE_VERSION = 1`；`kind` 枚举 `tinypost.collection` / `tinypost.environment` / `tinypost.backup`；结构与校验规则以 `src/shared/portable.ts` 为准；恢复覆盖式写库并保留兼容。
+- **JSON 列格式**：camelCase，与 D3 数据模型一致（`headers:[{key,value,enabled}]`、`auth:{type,...}`、`query:[...]`、`meta:{runEnabled,extractors,formFields,urlencodedFields,bodyMode}`、`variables:[{key,value}]`、`tls:{certPath,keyPath,caPath}`、`cookies:{enabled,items:[...]}`）；序列化省略值为 null 的可选字段，解析时缺省值与 v0.2.0 基线一致。
+- **便携备份**：`PORTABLE_VERSION = 1`；`kind` 枚举 `tinypost.collection` / `tinypost.environment` / `tinypost.backup`；结构与校验规则以 D3 便携备份契约为准；恢复覆盖式写库并保留兼容。
 - **写操作事务**：环境激活互斥、集合删除级联、排序重排、备份恢复、环境增改等均为事务，失败回滚。
 
 ## 5. 错误模型与命名约定
@@ -65,8 +65,8 @@ D3 必须覆盖以下操作（基线 27 个 IPC 通道 + 渲染层纯函数逻�
 | M2 | 每个接口方法有入参、返回、错误码、事务/取消语义 | 无空缺 |
 | M3 | 枚举均引用枚举池（不内联重定义） | 引用清单完整 |
 | M4 | D4 PageSpec 的每个 Action 都能映射到至少一个 Core 服务方法 | 双向可追溯 |
-| M5 | 数据兼容项（5 表、JSON 列、便携备份、默认路径）逐项写明 | 与 `src/main/db.ts`、`src/shared/portable.ts` 一致 |
+| M5 | 数据兼容项（5 表、JSON 列、便携备份、默认路径）逐项写明 | 与 D3 数据模型、便携备份契约一致 |
 
 ## 7. 变更摘要（第 6 章）要求
 
-写明与 v0.2.0 Electron IPC 契约（`api-tinypost.md`）的映射与差异：原 27 通道 → 新服务接口；被取代/移除的 IPC 形态；新增的核心能力（例如共享 Core 的服务化）与兼容保证。
+写明与 v0.2.0 IPC 契约（`api-tinypost.md`，归档在项目设计文档中）的映射与差异：原 27 通道 → 新服务接口；被取代/移除的 IPC 形态；新增的核心能力（例如共享 Core 的服务化）与兼容保证。

@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Removed
+
+- 退役并移除 Electron 老客户端的残留文件：`src/`、`public/`、`resources/`、electron-builder / electron-vite / TypeScript / Vitest 配置、`.vscode/extensions.json` 以及 `package.json` / `package-lock.json`；发布版本号的唯一来源改为 `dotnet/Directory.Build.props` 的 `<Version>`（打包脚本与 Release 工作流同步调整）。
+- 技术栈 profile（`dotnet-core` / `dotnet-desktop`）迁回 ai-project-engine 引擎仓纳管，`.claude/` 挂载按当前引擎重新同步：栈文档去掉了对已删除 Electron `src/` 的引用、改以 D3 契约与既有 Core 用例为行为事实源，并清理了遗留的 React 栈文件与依赖 `src/` 的旧交叉核对脚本。
+
 ## [0.4.0] - 2026-12-20
 
 ### Added

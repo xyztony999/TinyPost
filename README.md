@@ -8,7 +8,7 @@
 
 轻量本地 API 客户端：不上云、可内网离线使用，数据存本机 SQLite。Windows 端使用 **WinUI 3**、Linux 端使用 **Avalonia UI**，双端共享 .NET 核心库并兼容 v0.2.0 的 SQLite 数据库与便携备份格式。
 
-> 原 Electron 客户端已于 2026-12-19 由双端原生客户端取代并退役（`src/` 保留为行为参考，不再进入构建链）。
+> 原 Electron 客户端已于 2026-12-19 由双端原生客户端取代并退役，其源码与构建配置已于 2026-12-20 从仓库移除。
 
 ## 目标平台
 
@@ -82,7 +82,7 @@ sudo rpm -ivh tinypost-*-1.x86_64.rpm        # RPM 系 x86_64
 
 发版步骤：
 
-1. 确认 `package.json` 版本号
+1. 确认 `dotnet/Directory.Build.props` 的 `<Version>`
 2. 合并到 `master` 后打标签并推送：
 
 ```bash

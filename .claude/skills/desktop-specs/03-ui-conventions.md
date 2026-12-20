@@ -4,7 +4,7 @@
 
 ## 1. 设计系统：墨水与纸（沿用既有令牌）
 
-既有 Electron 渲染层样式 `src/renderer/src/App.css` 是视觉事实源（只读参考）。新双端必须复刻同一 token 体系：
+双端客户端的样式资源（WinUI `App.xaml`、Avalonia `App.axaml`）与 D4 PageSpec 的设计令牌是视觉事实源。新页面必须沿用同一 token 体系：
 
 - **身份色**：邮局松绿 `#0f6b4c`（暗色 `#3da87a`），暖纸底 `#f3f1ec` / 暗色 `#121816`；卡片底 `#fffcf7` / 暗色 `#1a221e`；分割线 `#d7d0c3` / 暗色 `#2e3a34`
 - **圆角刻度**：仅 6 / 10 / 14（`--r-sm/md/lg`）三档

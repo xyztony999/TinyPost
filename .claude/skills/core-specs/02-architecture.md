@@ -40,7 +40,7 @@ TinyPost.Core（net8.0，平台无关）
 
 - `TinyPost.Core` 不得引用 WinUI 3、Avalonia、WPF、Electron 或任何 UI 框架；不得出现 `System.Windows` 命名空间。
 - UI 需提供的平台能力（文件选择/保存对话框、窗口句柄、通知）以回调/接口（如 `IFileDialogService` 或委托参数）由调用方注入；Core 只接受路径或流。
-- 旧 Electron/TypeScript 代码只作为行为 oracle 只读参考，不引用、不修改。
+- 行为与数据兼容以 D3 契约（含 §4 数据兼容强制项）与 `TinyPost.Core.Tests` 既有用例为准；Core 不复制 UI 层逻辑。
 
 ## 3. 并发与线程
 

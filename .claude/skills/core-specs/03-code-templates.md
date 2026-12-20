@@ -105,21 +105,21 @@ public sealed class Database
 }
 ```
 
-- 迁移：`CREATE TABLE IF NOT EXISTS ...` 复刻 `src/main/db.ts` 的 5 表定义，再对已有库补齐缺失列（等价 `ensureColumn`：检查 `PRAGMA table_info(<table>)`，缺列则 `ALTER TABLE ... ADD COLUMN ...` 并回填 `sort_order`）。
+- 迁移：`CREATE TABLE IF NOT EXISTS ...` 按 D3 §4 的 5 表定义建表，再对已有库补齐缺失列（等价 `ensureColumn`：检查 `PRAGMA table_info(<table>)`，缺列则 `ALTER TABLE ... ADD COLUMN ...` 并回填 `sort_order`）。
 - 事务写操作必须覆盖：环境激活互斥、集合删除级联请求项、请求项重排、备份恢复、环境增改。
 - 所有 SQL 用参数化命令，禁止拼接用户输入。
 
 ## 4. HTTP 传输模板
 
-- 使用 `SocketsHttpHandler`/`HttpClientHandler`，配置 `AllowAutoRedirect = false`（手动实现重定向链，逐跳记录 `RedirectHop { Status, Url, Location }`，最多 10 跳，303/301/302 的 method 规则与 `src/main/http.ts` 一致），总超时用一个 `CancellationTokenSource.CancelAfter(timeoutMs)` 覆盖整条链。
+- 使用 `SocketsHttpHandler`/`HttpClientHandler`，配置 `AllowAutoRedirect = false`（手动实现重定向链，逐跳记录 `RedirectHop { Status, Url, Location }`，最多 10 跳，303/301/302 的 method 规则与 D3 传输契约一致），总超时用一个 `CancellationTokenSource.CancelAfter(timeoutMs)` 覆盖整条链。
 - `insecure=true`：`ServerCertificateCustomValidationCallback = (_,_,_,_) => true`；`insecure=false` 保持系统默认校验。
-- 客户端证书：`X509Certificate2(certPath, passphrase)` + 私钥（`CreateFromPemFile` 或 Pfx），挂到 `handler.SslOptions.ClientCertificates`；非 HTTPS 使用 TLS 配置时抛出与原实现一致的中文错误。
-- 响应：捕获状态码、状态文本、响应头（保持原始键名/大小写策略与旧版一致）、响应体字节（写响应文本仅在按 Content-Type 判定为文本时；二进制保留原始字节供另存）、耗时、大小、重定向链、`Set-Cookie` 行事件。
+- 客户端证书：`X509Certificate2(certPath, passphrase)` + 私钥（`CreateFromPemFile` 或 Pfx），挂到 `handler.SslOptions.ClientCertificates`；非 HTTPS 使用 TLS 配置时抛出与契约一致的中文错误。
+- 响应：捕获状态码、状态文本、响应头（保持原始键名/大小写策略与 v0.2.0 基线一致）、响应体字节（写响应文本仅在按 Content-Type 判定为文本时；二进制保留原始字节供另存）、耗时、大小、重定向链、`Set-Cookie` 行事件。
 - 取消：按 `requestId` 注册 `CancellationTokenSource`，取消时抛出/返回「已取消」；再次发送同 id 时自动取消上一次。
-- 错误文案与原实现保持一致（如「请填写请求 URL」「URL 无效」「请求超时」「已取消」「文件不存在：…」）。
+- 错误文案与契约保持一致（如「请填写请求 URL」「URL 无效」「请求超时」「已取消」「文件不存在：…」）。
 
 ## 5. 测试模板
 
-- xUnit `[Fact]`/`[Theory]`；每个原 vitest 测试文件对应一个 C# 测试类（如 `ContentTypeTests`、`CookiesTests`、`CurlTests`、`JsonPathTests`、`MultipartTests`、`PortableTests`、`RequestMetaTests`、`RequestOrderTests`、`UrlEncodedTests`、`XmlTests`、`VarsTests`、`QueryTests`、`PrepareRequestTests`、`PostmanImportTests`、`ImportFileTests`、`CollectionRunTests`）。
-- 用例逐条移植，保持输入/期望值等价；测试不得访问真实网络、不得读写用户目录（用临时目录/内存 SQLite 或临时文件并在 Dispose 清理）。
-- 数据兼容测试：用临时目录创建旧 schema 库（可执行 `src/main/db.ts` 等价 DDL），验证新实现能读并保持列值；构造 v1 备份 JSON，验证导出/导入往返一致。
+- xUnit `[Fact]`/`[Theory]`；每个纯函数模块对应一个 C# 测试类（如 `ContentTypeTests`、`CookiesTests`、`CurlTests`、`JsonPathTests`、`MultipartTests`、`PortableTests`、`RequestMetaTests`、`RequestOrderTests`、`UrlEncodedTests`、`XmlTests`、`VarsTests`、`QueryTests`、`PrepareRequestTests`、`PostmanImportTests`、`ImportFileTests`、`CollectionRunTests`）。
+- 用例保持输入/期望值等价于既有 xUnit 用例（`tests/TinyPost.Core.Tests`）；测试不得访问真实网络、不得读写用户目录（用临时目录/内存 SQLite 或临时文件并在 Dispose 清理）。
+- 数据兼容测试：用临时目录创建旧 schema 库（按 D3 §4 的 5 表 DDL），验证新实现能读并保持列值；构造 v1 备份 JSON，验证导出/导入往返一致。

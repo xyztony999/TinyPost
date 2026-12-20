@@ -8,7 +8,7 @@
 会影响安装包 / 便携包的改动：
 
 - `dotnet/` 下的代码（Core、Clients、共享表现层）
-- `scripts/package-release.py`、`electron-builder.yml` 等打包相关改动
+- `scripts/package-release.py`、`scripts/tinypost.nsi` 等打包相关改动
 - 品牌、图标、安装器资源等会进产物的文件
 
 多个改动攒批，一次发一个 Release，不逢 commit 必发。
@@ -26,20 +26,20 @@
 | MINOR | 新能力 / 大改动 | 0.3.0 双端原生客户端（WinUI 3 + Avalonia） |
 | PATCH | 修复与小改进 | 修复打包脚本在中文日志下失败 |
 
-- **唯一版本源**：`package.json` 的 `version`（`release.yml` 在手动触发且未填 `version` 时读它；打 tag 时取 tag 去 `v` 前缀）
+- **唯一版本源**：`dotnet/Directory.Build.props` 的 `<Version>`（`release.yml` 在手动触发且未填 `version` 时读它；打 tag 时取 tag 去 `v` 前缀）
 - tag 名固定 `vX.Y.Z`；`CHANGELOG.md` 的版本小节标题为 `## [X.Y.Z] - YYYY-MM-DD`
 - 当前基线：`0.4.0`
 
 ## 四、发版时机（默认手动）
 
 - 代码改动先 commit + push 攒着；**维护者明确说发版才打 tag**
-- 发版前确认 `package.json` 的 `version` 与准备打的 tag 一致（两者不一致会导致 Release 名与产物名错位）
+- 发版前确认 `dotnet/Directory.Build.props` 的 `<Version>` 与准备打的 tag 一致（两者不一致会导致 Release 名与产物名错位）
 
 ## 五、发版 checklist（打 tag 前必做）
 
 1. **查并行 WIP**：`git status`，只提交本次要发布的改动；工作区里其他会话的改动不要卷进来。
 2. **查最新版本**：`git tag --list 'v*'`、`gh release list`，避免撞号。
-3. **写版本与 CHANGELOG**：`package.json` 版本 bump；把 `CHANGELOG.md` 的 `[Unreleased]` 整理成 `## [X.Y.Z] - YYYY-MM-DD` 小节（Added / Changed / Fixed），留空新的 `[Unreleased]`。
+3. **写版本与 CHANGELOG**：`dotnet/Directory.Build.props` 的 `<Version>` bump；把 `CHANGELOG.md` 的 `[Unreleased]` 整理成 `## [X.Y.Z] - YYYY-MM-DD` 小节（Added / Changed / Fixed），留空新的 `[Unreleased]`。
 4. **同步文档（DR-03）**：功能/安装方式有变化时更新 `README.md`（功能范围、目录、发版说明）。
 5. **本地门控**：
    ```bash
