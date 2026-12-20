@@ -42,14 +42,16 @@ public sealed class WinUiE2ESession : IDisposable
     }
 
     private readonly UIA3Automation _automation = new();
+    private readonly IReadOnlyDictionary<string, string>? _environment;
     private Application? _app;
     private Process? _process;
     private Window? _window;
 
-    public WinUiE2ESession(string dataDir, string outputDir)
+    public WinUiE2ESession(string dataDir, string outputDir, IReadOnlyDictionary<string, string>? environment = null)
     {
         DataDir = dataDir;
         OutputDir = outputDir;
+        _environment = environment;
         ExePath = FindExe();
     }
 
@@ -71,6 +73,10 @@ public sealed class WinUiE2ESession : IDisposable
             UseShellExecute = false,
         };
         psi.Environment["TINYPOST_DATA_DIR"] = DataDir;
+        if (_environment is not null)
+        {
+            foreach (var pair in _environment) psi.Environment[pair.Key] = pair.Value;
+        }
         _process = Process.Start(psi) ?? throw new InvalidOperationException("无法启动 TinyPost.WinUI.exe");
         _app = Application.Attach(_process);
         _window = _app.GetMainWindow(_automation, TimeSpan.FromSeconds(30))
@@ -370,6 +376,49 @@ public sealed class WinUiE2ESession : IDisposable
     [DllImport("user32.dll")]
     private static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint flags);
 
+    /// <summary>
+    /// 动效走查用：触发后立刻连拍若干帧（不等前台切换、不睡眠），缩放到一半存到 motion/ 子目录。
+    /// 返回每一帧抓取完成时距触发过去的毫秒数，供判断帧落在动画的哪个阶段。
+    /// </summary>
+    public List<long> CaptureBurst(string prefix, int frames)
+    {
+        var times = new List<long>(frames);
+        var stopwatch = Stopwatch.StartNew();
+        for (var i = 0; i < frames; i++)
+        {
+            CaptureTo(Path.Combine(OutputDir, "motion", $"{prefix}-{i}.png"), 0.5);
+            times.Add(stopwatch.ElapsedMilliseconds);
+        }
+        return times;
+    }
+
+    /// <summary>
+    /// 动效走查用（屏幕实拍）：页面切换这类滑入 + 淡出的过渡由合成器驱动，PrintWindow 拿到的不是屏幕上的真实合成结果
+    /// （会出现两页叠在一起的错帧），所以这类过渡用 CopyFromScreen 抓窗口所在的屏幕区域，按间隔连拍并缩放到一半。
+    /// 窗口须在最前面（Start 与 Capture 都会 SetForeground）。
+    /// </summary>
+    public List<long> CaptureBurstScreen(string prefix, int frames, int intervalMs = 40)
+    {
+        var times = new List<long>(frames);
+        var hwnd = Window.FrameworkAutomationElement.NativeWindowHandle;
+        GetWindowRect(hwnd, out var rect);
+        var width = Math.Max(1, rect.Right - rect.Left);
+        var height = Math.Max(1, rect.Bottom - rect.Top);
+        var stopwatch = Stopwatch.StartNew();
+        for (var i = 0; i < frames; i++)
+        {
+            using var full = new Bitmap(width, height, PixelFormat.Format32bppArgb);
+            using (var graphics = Graphics.FromImage(full))
+            {
+                graphics.CopyFromScreen(rect.Left, rect.Top, 0, 0, new Size(width, height));
+            }
+            times.Add(stopwatch.ElapsedMilliseconds);
+            SaveScaled(full, Path.Combine(OutputDir, "motion", $"{prefix}-{i}.png"), 0.5);
+            if (i < frames - 1) Thread.Sleep(intervalMs);
+        }
+        return times;
+    }
+
     /// <summary>用 PrintWindow(PW_RENDERFULLCONTENT) 直接抓窗口自身像素，后台/被遮挡也能拿到真实 UI。</summary>
     public string Capture(string fileName)
     {
@@ -377,6 +426,13 @@ public sealed class WinUiE2ESession : IDisposable
         var path = Path.Combine(OutputDir, fileName);
         Window.SetForeground();
         Thread.Sleep(250);
+        CaptureTo(path, 1.0);
+        return path;
+    }
+
+    private void CaptureTo(string path, double scale)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         IntPtr hwnd;
         try
         {
@@ -390,22 +446,37 @@ public sealed class WinUiE2ESession : IDisposable
         {
             var width = Math.Max(1, rect.Right - rect.Left);
             var height = Math.Max(1, rect.Bottom - rect.Top);
-            using var bitmap = new Bitmap(width, height, PixelFormat.Format32bppArgb);
-            using var graphics = Graphics.FromImage(bitmap);
-            var hdc = graphics.GetHdc();
-            try
+            using var full = new Bitmap(width, height, PixelFormat.Format32bppArgb);
+            using (var graphics = Graphics.FromImage(full))
             {
-                PrintWindow(hwnd, hdc, 2);
+                var hdc = graphics.GetHdc();
+                try
+                {
+                    PrintWindow(hwnd, hdc, 2);
+                }
+                finally
+                {
+                    graphics.ReleaseHdc(hdc);
+                }
             }
-            finally
-            {
-                graphics.ReleaseHdc(hdc);
-            }
-            bitmap.Save(path, ImageFormat.Png);
-            return path;
+            SaveScaled(full, path, scale);
+            return;
         }
-        using var capture = Window.Capture();
-        capture.Save(path, ImageFormat.Png);
-        return path;
+        using var fallback = Window.Capture();
+        SaveScaled(fallback, path, scale);
+    }
+
+    private static void SaveScaled(Bitmap source, string path, double scale)
+    {
+        if (scale >= 1.0)
+        {
+            source.Save(path, ImageFormat.Png);
+            return;
+        }
+        using var scaled = new Bitmap((int)Math.Round(source.Width * scale), (int)Math.Round(source.Height * scale), PixelFormat.Format32bppArgb);
+        using var graphics = Graphics.FromImage(scaled);
+        graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+        graphics.DrawImage(source, 0, 0, scaled.Width, scaled.Height);
+        scaled.Save(path, ImageFormat.Png);
     }
 }

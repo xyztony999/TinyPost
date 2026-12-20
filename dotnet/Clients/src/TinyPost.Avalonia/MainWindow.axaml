@@ -4,28 +4,33 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:TinyPost.Avalonia.Controls"
     Title="TinyPost"
-    Width="1280"
-    Height="840"
+    Width="1320"
+    Height="880"
     MinWidth="960"
     MinHeight="640"
+    Icon="/Assets/tinypost.png"
     Background="{DynamicResource AppBgBrush}">
     <Grid x:Name="RootGrid" RowDefinitions="Auto,Auto,*" Background="{DynamicResource AppBgBrush}">
 
-        <!-- 顶栏：品牌 + 环境选择 + 环境操作 + 内联设置 -->
-        <Border Grid.Row="0" Background="{DynamicResource AppSurfaceBrush}" BorderBrush="{DynamicResource AppLineBrush}" BorderThickness="0,0,0,1" Padding="16,10">
-            <Grid ColumnDefinitions="Auto,*">
+        <!-- 顶栏：品牌 Logo + 环境选择 + 环境操作 + 页面入口 -->
+        <Border Grid.Row="0" Background="{DynamicResource AppSurfaceBrush}" BorderBrush="{DynamicResource AppLineBrush}" BorderThickness="0,0,0,1" Padding="18,12">
+            <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                    <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AppAccentBrush}">
-                        <TextBlock Text="TP" Foreground="White" FontWeight="Bold" FontFamily="{StaticResource MonoFontFamily}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <StackPanel>
-                        <TextBlock Text="TinyPost" FontSize="17" FontWeight="SemiBold" />
-                        <TextBlock Text="本地 · 离线 · 内网可用" FontSize="11" Foreground="{DynamicResource AppMutedBrush}" />
+                    <Viewbox Width="38" Height="38" VerticalAlignment="Center">
+                        <Border Width="100" Height="100" CornerRadius="22" Background="{DynamicResource AppLogoBgBrush}">
+                            <Canvas Width="100" Height="100">
+                                <Path Data="M32,70 L68,30" Stroke="{DynamicResource AppLogoFgBrush}" StrokeThickness="16" StrokeLineCap="Round" />
+                            </Canvas>
+                        </Border>
+                    </Viewbox>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="TinyPost" FontSize="18" FontWeight="Bold" />
+                        <TextBlock Text="本地 · 离线 · 内网可用" FontSize="12" Foreground="{DynamicResource AppMutedBrush}" />
                     </StackPanel>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" VerticalAlignment="Center">
-                    <TextBlock Text="环境" VerticalAlignment="Center" Foreground="{DynamicResource AppMutedBrush}" />
-                    <ComboBox Width="190" ItemsSource="{Binding Environments}" SelectedIndex="{Binding SelectedEnvironmentIndex, Mode=TwoWay}" IsEnabled="{Binding CanSwitchEnvironment}" ToolTip.Tip="切换环境">
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="环境" VerticalAlignment="Center" Foreground="{DynamicResource AppMutedBrush}" FontSize="13" />
+                    <ComboBox Width="200" ItemsSource="{Binding Environments}" SelectedIndex="{Binding SelectedEnvironmentIndex, Mode=TwoWay}" IsEnabled="{Binding CanSwitchEnvironment}" ToolTip.Tip="切换环境">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding DisplayName}" />
@@ -35,26 +40,24 @@
                     <Button Content="编辑变量" Command="{Binding EditActiveEnvironmentCommand}" Classes="ghost" ToolTip.Tip="编辑当前激活环境的变量、TLS 与 Cookie 罐" />
                     <Button Content="新建环境" Command="{Binding NewEnvironmentCommand}" Classes="ghost" />
                     <Border Width="1" Height="20" Background="{DynamicResource AppLineBrush}" />
-                    <TextBlock Text="超时" VerticalAlignment="Center" Foreground="{DynamicResource AppMutedBrush}" />
-                    <NumericUpDown x:Name="TimeoutBox" Width="112" Minimum="1" Maximum="300" Increment="1" FormatString="0" ValueChanged="OnTimeoutValueChanged" ToolTip.Tip="请求超时（秒，1–300）" />
-                    <CheckBox Content="跟随重定向" IsChecked="{Binding FollowRedirects, Mode=TwoWay}" VerticalAlignment="Center" />
-                    <CheckBox Content="允许不安全证书" IsChecked="{Binding Insecure, Mode=TwoWay}" VerticalAlignment="Center" />
+                    <Button Content="设置" Command="{Binding OpenSettingsCommand}" Classes="ghost" ToolTip.Tip="打开设置" />
+                    <Button Content="关于" Command="{Binding OpenAboutCommand}" Classes="ghost" ToolTip.Tip="关于 TinyPost" />
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- insecure 常驻警示条（TP-BR-08） -->
-        <Border Grid.Row="1" IsVisible="{Binding IsInsecureWarningVisible}" Background="{DynamicResource AppWarnBgBrush}" BorderBrush="{DynamicResource AppWarnBorderBrush}" BorderThickness="0,0,0,1" Padding="16,8">
+        <Border x:Name="InsecureBanner" Grid.Row="1" IsVisible="{Binding IsInsecureWarningVisible}" Background="{DynamicResource AppWarnBgBrush}" BorderBrush="{DynamicResource AppWarnBorderBrush}" BorderThickness="0,0,0,1" Padding="18,8">
             <TextBlock Text="{Binding InsecureWarningText}" Foreground="{DynamicResource AppWarnFgBrush}" TextWrapping="Wrap" />
         </Border>
 
-        <!-- 主区：左侧栏 + 右主列 -->
-        <Grid Grid.Row="2" Margin="12" ColumnDefinitions="292,*">
+        <!-- 主区：工作台（左侧栏 + 右主列） -->
+        <Grid x:Name="WorkspacePage" Grid.Row="2" Margin="16" ColumnDefinitions="304,*">
 
             <!-- 侧栏 -->
-            <Border Grid.Column="0" Classes="card" Margin="0,0,10,0" Padding="10">
+            <Border Grid.Column="0" Classes="card" Margin="0,0,14,0" Padding="14">
                 <Grid RowDefinitions="Auto,*">
-                    <TextBox Grid.Row="0" Watermark="{Binding SidebarSearchPlaceholder}" Text="{Binding SidebarSearch, Mode=TwoWay}" Margin="0,0,0,8" />
+                    <TextBox Grid.Row="0" Watermark="{Binding SidebarSearchPlaceholder}" Text="{Binding SidebarSearch, Mode=TwoWay}" Margin="0,0,0,10" MinHeight="36" />
                     <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedSidebarTabIndex, Mode=TwoWay}">
                         <TabItem Header="集合">
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -70,7 +73,10 @@
                                     <ItemsControl ItemsSource="{Binding Collections}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <StackPanel Margin="0,0,0,6" IsVisible="{Binding IsVisible}">
+                                                <StackPanel Classes="riseIn" Margin="0,0,0,6" IsVisible="{Binding IsVisible}">
+                                                    <StackPanel.RenderTransform>
+                                                        <TranslateTransform />
+                                                    </StackPanel.RenderTransform>
                                                     <Grid ColumnDefinitions="Auto,*,Auto">
                                                         <Button Grid.Column="0" Content="{Binding ExpandGlyph}" Command="{Binding ToggleExpandCommand}" Classes="ghost" Padding="6,2" ToolTip.Tip="展开或折叠集合" />
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -89,7 +95,10 @@
                                                     <ItemsControl ItemsSource="{Binding Requests}" IsVisible="{Binding IsExpanded}" Margin="10,4,0,0">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
-                                                                <Border CornerRadius="6" Padding="4,3" Margin="0,1">
+                                                                <Border Classes="riseIn" CornerRadius="6" Padding="4,3" Margin="0,1">
+                                                                    <Border.RenderTransform>
+                                                                        <TranslateTransform />
+                                                                    </Border.RenderTransform>
                                                                     <Grid RowDefinitions="Auto,Auto">
                                                                         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
                                                                             <Button Grid.Column="0" Content="⋮⋮" IsEnabled="{Binding IsEnabled}" ToolTip.Tip="{Binding DragTooltip}" Classes="ghost" Padding="4,2" FontFamily="{StaticResource MonoFontFamily}" PointerPressed="OnDragHandlePointerPressed" PointerMoved="OnDragHandlePointerMoved" PointerReleased="OnDragHandlePointerReleased" PointerCaptureLost="OnDragHandlePointerCaptureLost" />
@@ -135,7 +144,10 @@
                                     <ItemsControl ItemsSource="{Binding History}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Button Command="{Binding OpenCommand}" Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="4,3" Margin="0,1" ToolTip.Tip="{Binding TooltipText}">
+                                                <Button Command="{Binding OpenCommand}" Classes="ghost riseIn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="4,3" Margin="0,1" ToolTip.Tip="{Binding TooltipText}">
+                                                    <Button.RenderTransform>
+                                                        <TranslateTransform />
+                                                    </Button.RenderTransform>
                                                     <StackPanel Spacing="2">
                                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                                             <Border CornerRadius="6" Padding="5,1" Background="{Binding MethodTone, Converter={StaticResource ToneToBrush}, ConverterParameter=bg}">
@@ -166,9 +178,9 @@
                 <Border Grid.Row="0" Classes="card" Margin="0,0,0,10" MinHeight="240">
                     <Grid RowDefinitions="Auto,Auto,*">
                         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
-                            <ComboBox Grid.Column="0" Width="108" ItemsSource="{Binding Editor.MethodLabels}" SelectedIndex="{Binding Editor.SelectedMethodIndex, Mode=TwoWay}" Margin="0,0,8,0" ToolTip.Tip="请求方法" />
-                            <TextBox Grid.Column="1" Text="{Binding Editor.Url, Mode=TwoWay}" Watermark="支持变量，例如 {{baseUrl}}/api/users" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,8,0" />
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                            <ComboBox Grid.Column="0" Width="112" MinHeight="36" ItemsSource="{Binding Editor.MethodLabels}" SelectedIndex="{Binding Editor.SelectedMethodIndex, Mode=TwoWay}" Margin="0,0,10,0" ToolTip.Tip="请求方法" />
+                            <TextBox Grid.Column="1" Text="{Binding Editor.Url, Mode=TwoWay}" Watermark="支持变量，例如 {{baseUrl}}/api/users" FontFamily="{StaticResource MonoFontFamily}" Margin="0,0,10,0" MinHeight="36" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                                 <Button Content="发送" Command="{Binding SendCommand}" Classes="accent" IsVisible="{Binding ShowSendButton}" ToolTip.Tip="Ctrl+Enter 发送" />
                                 <Button Content="取消" Command="{Binding CancelSendCommand}" IsVisible="{Binding ShowCancelButton}" ToolTip.Tip="取消正在发送的请求" />
                                 <Button Content="{Binding Editor.SaveButtonLabel}" Command="{Binding SaveCommand}" ToolTip.Tip="Ctrl+S 保存" />
@@ -177,18 +189,17 @@
                                 <Button Content="导入 cURL" Command="{Binding OpenCurlImportCommand}" />
                             </StackPanel>
                         </Grid>
-                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,8,0,6">
-                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,12,0,8">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                                 <CheckBox Content="参与运行" IsChecked="{Binding Editor.RunEnabled, Mode=TwoWay}" ToolTip.Tip="关闭后仍留在集合中，集合运行时跳过" />
-                                <TextBlock Text="{Binding Editor.BindingSummary}" VerticalAlignment="Center" Foreground="{DynamicResource AppAccentBrush}" FontSize="12" />
-                                <TextBlock Text="Ctrl+Enter 发送 · Ctrl+S 保存" VerticalAlignment="Center" Foreground="{DynamicResource AppMutedBrush}" FontSize="11" />
+                                <TextBlock Text="{Binding Editor.BindingSummary}" VerticalAlignment="Center" Foreground="{DynamicResource AppAccentBrush}" FontSize="13" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding ActiveTlsSummary}" VerticalAlignment="Center" Foreground="{DynamicResource AppMutedBrush}" FontSize="11" TextTrimming="CharacterEllipsis" MaxWidth="430" />
-                                <Button Content="编辑环境 TLS" Command="{Binding EditActiveEnvironmentCommand}" Classes="ghost" FontSize="11" ToolTip.Tip="打开环境编辑器配置客户端证书与全局执行选项" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ActiveTlsSummary}" VerticalAlignment="Center" Foreground="{DynamicResource AppMutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" MaxWidth="430" />
+                                <Button Content="编辑环境 TLS" Command="{Binding EditActiveEnvironmentCommand}" Classes="ghost" ToolTip.Tip="打开环境编辑器配置客户端证书与全局执行选项" />
                             </StackPanel>
                         </Grid>
-                        <TabControl Grid.Row="2" SelectedIndex="{Binding Editor.SelectedTabIndex, Mode=TwoWay}">
+                        <TabControl x:Name="EditorTabs" Grid.Row="2" SelectedIndex="{Binding Editor.SelectedTabIndex, Mode=TwoWay}">
                             <TabItem Header="Auth">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <StackPanel Spacing="8" Margin="0,6">
@@ -346,7 +357,7 @@
                 </Border>
 
                 <!-- 运行结果面板 -->
-                <Border Grid.Row="1" Classes="card" Margin="0,0,0,10" MaxHeight="230" IsVisible="{Binding RunPanel.IsVisible}">
+                <Border x:Name="RunPanelCard" Grid.Row="1" Classes="card" Margin="0,0,0,10" MaxHeight="230" IsVisible="{Binding RunPanel.IsVisible}">
                     <Grid RowDefinitions="Auto,Auto,*">
                         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
                             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -367,7 +378,10 @@
                             <ItemsControl ItemsSource="{Binding RunPanel.Steps}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border CornerRadius="6" BorderBrush="{DynamicResource AppLineBrush}" BorderThickness="1" Padding="8,6" Margin="0,0,0,4">
+                                        <Border Classes="riseIn" CornerRadius="6" BorderBrush="{DynamicResource AppLineBrush}" BorderThickness="1" Padding="8,6" Margin="0,0,0,4">
+                                            <Border.RenderTransform>
+                                                <TranslateTransform />
+                                            </Border.RenderTransform>
                                             <StackPanel Spacing="4">
                                                 <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto">
                                                     <Border Grid.Column="0" CornerRadius="6" Padding="5,1" Background="{Binding MethodTone, Converter={StaticResource ToneToBrush}, ConverterParameter=bg}" Margin="0,0,6,0" VerticalAlignment="Center">
@@ -408,7 +422,7 @@
 
                 <!-- 响应区 -->
                 <Border Grid.Row="2" Classes="card" MinHeight="200">
-                    <Grid RowDefinitions="Auto,Auto,Auto,*">
+                    <Grid x:Name="ResponseContent" RowDefinitions="Auto,Auto,Auto,*">
                         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
                             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                 <TextBlock Text="响应" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
@@ -460,7 +474,7 @@
                             </StackPanel>
                         </StackPanel>
                         <TextBlock Grid.Row="3" Text="发送请求后在这里查看响应。" Foreground="{DynamicResource AppMutedBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" IsVisible="{Binding Response.ShowEmptyState}" />
-                        <TabControl Grid.Row="3" SelectedIndex="{Binding Response.SelectedTabIndex, Mode=TwoWay}" IsVisible="{Binding Response.HasResponse}">
+                        <TabControl x:Name="ResponseTabs" Grid.Row="3" SelectedIndex="{Binding Response.SelectedTabIndex, Mode=TwoWay}" IsVisible="{Binding Response.HasResponse}">
                             <TabItem Header="Body">
                                 <Grid>
                                     <Border CornerRadius="6" BorderBrush="{DynamicResource AppLineBrush}" BorderThickness="1" Background="{DynamicResource AppCodeBgBrush}" Padding="10" IsVisible="{Binding Response.IsBinary}">
@@ -509,9 +523,167 @@
             </Grid>
         </Grid>
 
+        <!-- P-06 设置页 -->
+        <ScrollViewer x:Name="SettingsPage" Grid.Row="2" IsVisible="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="920" HorizontalAlignment="Stretch" Margin="28,22,28,28" Spacing="18">
+                <StackPanel Spacing="8">
+                    <Button Content="← 返回工作台" Command="{Binding BackToWorkspaceCommand}" Classes="ghost" HorizontalAlignment="Left" />
+                    <TextBlock Text="设置" FontSize="26" FontWeight="SemiBold" />
+                    <TextBlock Text="更改立即生效，并保存在本机 SQLite。" Foreground="{DynamicResource AppMutedBrush}" FontSize="13" />
+                </StackPanel>
+
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="16">
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="请求" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Text="默认执行选项，对之后的请求生效。" Foreground="{DynamicResource AppMutedBrush}" FontSize="12" />
+                        </StackPanel>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="3" Margin="0,0,16,0">
+                                <TextBlock Text="超时（秒）" FontSize="14" />
+                                <TextBlock Text="单次请求（含重定向链）的总超时时间，范围 1–300 秒。" Foreground="{DynamicResource AppMutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button Content="−" Command="{Binding DecreaseTimeoutCommand}" Classes="ghost" Width="36" Height="36" Padding="0" FontSize="16" ToolTip.Tip="减少 1 秒" />
+                                <TextBox x:Name="SettingsTimeoutBox" Width="68" MinHeight="36" Text="{Binding TimeoutSeconds, Mode=OneWay}" TextAlignment="Center" VerticalContentAlignment="Center" LostFocus="OnSettingsTimeoutLostFocus" KeyDown="OnSettingsTimeoutKeyDown" />
+                                <Button Content="+" Command="{Binding IncreaseTimeoutCommand}" Classes="ghost" Width="36" Height="36" Padding="0" FontSize="16" ToolTip.Tip="增加 1 秒" />
+                                <TextBlock Text="秒" VerticalAlignment="Center" Foreground="{DynamicResource AppMutedBrush}" FontSize="13" />
+                            </StackPanel>
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource AppLineBrush}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="3" Margin="0,0,16,0">
+                                <TextBlock Text="跟随重定向" FontSize="14" />
+                                <TextBlock Text="自动跟随 3xx 跳转，并在响应中记录每一跳。" Foreground="{DynamicResource AppMutedBrush}" FontSize="12" />
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Content="开启" IsChecked="{Binding FollowRedirects, Mode=TwoWay}" AutomationProperties.Name="跟随重定向" VerticalAlignment="Center" />
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource AppLineBrush}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="3" Margin="0,0,16,0">
+                                <TextBlock Text="允许不安全证书" FontSize="14" />
+                                <TextBlock Text="跳过 TLS 证书校验，仅建议用于内网自签环境；开启后界面会常驻警示。" Foreground="{DynamicResource AppMutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Content="开启" IsChecked="{Binding Insecure, Mode=TwoWay}" AutomationProperties.Name="允许不安全证书" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="14">
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="外观" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Text="跟随系统设置，不保存独立主题。" Foreground="{DynamicResource AppMutedBrush}" FontSize="12" />
+                        </StackPanel>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="主题" FontSize="14" />
+                            <TextBlock Grid.Column="1" Text="跟随系统（明 / 暗）" Foreground="{DynamicResource AppMutedBrush}" FontSize="13" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="14">
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="数据" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Text="所有数据保存在本机 SQLite；无云同步、无遥测。" Foreground="{DynamicResource AppMutedBrush}" FontSize="12" />
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="数据库文件" FontSize="14" />
+                            <TextBlock Text="{Binding DatabasePathDisplay}" FontFamily="{StaticResource MonoFontFamily}" FontSize="12" Foreground="{DynamicResource AppMutedBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Content="备份数据库…" Command="{Binding BackupCommand}" Classes="ghost" />
+                            <Button Content="恢复数据库…" Command="{Binding RestoreCommand}" Classes="ghost" />
+                        </StackPanel>
+                        <TextBlock Text="备份会把整库导出为单个 JSON 文件；恢复会用备份覆盖当前数据。" Foreground="{DynamicResource AppMutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="快捷键" FontSize="15" FontWeight="SemiBold" />
+                        <Grid ColumnDefinitions="150,*">
+                            <TextBlock Text="Ctrl + Enter" FontFamily="{StaticResource MonoFontFamily}" FontSize="13" />
+                            <TextBlock Grid.Column="1" Text="发送当前请求" Foreground="{DynamicResource AppMutedBrush}" FontSize="13" />
+                        </Grid>
+                        <Grid ColumnDefinitions="150,*">
+                            <TextBlock Text="Ctrl + S" FontFamily="{StaticResource MonoFontFamily}" FontSize="13" />
+                            <TextBlock Grid.Column="1" Text="保存请求或当前对话框内容" Foreground="{DynamicResource AppMutedBrush}" FontSize="13" />
+                        </Grid>
+                        <Grid ColumnDefinitions="150,*">
+                            <TextBlock Text="Esc" FontFamily="{StaticResource MonoFontFamily}" FontSize="13" />
+                            <TextBlock Grid.Column="1" Text="关闭对话框，或从设置 / 关于页返回工作台" Foreground="{DynamicResource AppMutedBrush}" FontSize="13" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- P-07 关于页 -->
+        <ScrollViewer x:Name="AboutPage" Grid.Row="2" IsVisible="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="920" HorizontalAlignment="Stretch" Margin="28,22,28,28" Spacing="18">
+                <Button Content="← 返回工作台" Command="{Binding BackToWorkspaceCommand}" Classes="ghost" HorizontalAlignment="Left" />
+
+                <Border Classes="card" Padding="24">
+                    <StackPanel Spacing="18">
+                        <StackPanel Orientation="Horizontal" Spacing="20">
+                            <Viewbox Width="76" Height="76" VerticalAlignment="Top">
+                                <Border Width="100" Height="100" CornerRadius="22" Background="{DynamicResource AppLogoBgBrush}">
+                                    <Canvas Width="100" Height="100">
+                                        <Path Data="M32,70 L68,30" Stroke="{DynamicResource AppLogoFgBrush}" StrokeThickness="16" StrokeLineCap="Round" />
+                                    </Canvas>
+                                </Border>
+                            </Viewbox>
+                            <StackPanel Spacing="5" VerticalAlignment="Center">
+                                <TextBlock Text="TinyPost" FontSize="30" FontWeight="Bold" />
+                                <TextBlock Text="{Binding AppVersionDisplay}" Foreground="{DynamicResource AppMutedBrush}" FontSize="13" />
+                                <TextBlock Text="轻量本地 API 客户端 · 离线可用" Foreground="{DynamicResource AppAccentBrush}" FontSize="14" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Text="为内网与信创环境打造的桌面 API 调试工具：请求构建、环境与执行上下文、集合运行、历史记录与导入导出，全部在本机完成。数据只保存在本机 SQLite，无账号、无云同步、无遥测。" TextWrapping="Wrap" FontSize="14" LineHeight="22" />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="构成" FontSize="15" FontWeight="SemiBold" />
+                        <Grid ColumnDefinitions="150,*">
+                            <TextBlock Text="Windows 客户端" Foreground="{DynamicResource AppMutedBrush}" FontSize="13" />
+                            <TextBlock Grid.Column="1" Text="WinUI 3 · C# / .NET 8" FontSize="13" />
+                        </Grid>
+                        <Grid ColumnDefinitions="150,*">
+                            <TextBlock Text="Linux 客户端" Foreground="{DynamicResource AppMutedBrush}" FontSize="13" />
+                            <TextBlock Grid.Column="1" Text="Avalonia UI 11 · C# / .NET 8" FontSize="13" />
+                        </Grid>
+                        <Grid ColumnDefinitions="150,*">
+                            <TextBlock Text="共享核心" Foreground="{DynamicResource AppMutedBrush}" FontSize="13" />
+                            <TextBlock Grid.Column="1" Text="TinyPost.Core · SQLite / HTTP / 变量渲染 / JSONPath / 导入导出" FontSize="13" TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid ColumnDefinitions="150,*">
+                            <TextBlock Text="数据兼容" Foreground="{DynamicResource AppMutedBrush}" FontSize="13" />
+                            <TextBlock Grid.Column="1" Text="直读 v0.2.0 SQLite 5 表与便携备份" FontSize="13" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="开源许可" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock Text="MIT License · © 2026 TinyPost" Foreground="{DynamicResource AppMutedBrush}" FontSize="13" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding RepositoryUrl}" FontFamily="{StaticResource MonoFontFamily}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <Button Grid.Column="1" Content="复制链接" Command="{Binding CopyRepositoryUrlCommand}" Classes="ghost" Margin="12,0,0,0" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
         <!-- 模态框遮罩层（P-02 环境编辑器 / P-03 cURL 导入 / P-04 提取到变量 / P-05 确认 / 通用输入） -->
-        <Border Grid.Row="0" Grid.RowSpan="3" Background="{DynamicResource AppBackdropBrush}" IsVisible="{Binding IsAnyModalOpen}">
-            <Border Classes="card" MaxWidth="900" MaxHeight="660" Padding="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <!-- 弹层的显示 / 隐藏由 MainWindow.Motion.cs 随 ViewModel.Modal 驱动：进入淡入、关闭淡出，关掉动效时即时切换 -->
+        <Border x:Name="ModalBackdrop" Grid.Row="0" Grid.RowSpan="3" Background="{DynamicResource AppBackdropBrush}" IsVisible="False">
+            <Border x:Name="ModalCard" Classes="card" MaxWidth="900" MaxHeight="660" Padding="18" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <Grid>
                         <!-- P-02 环境编辑器 -->
@@ -655,7 +827,7 @@
         </Border>
 
         <!-- 启动加载 / 失败遮罩 -->
-        <Border Grid.Row="0" Grid.RowSpan="3" Background="{DynamicResource AppBackdropBrush}" IsVisible="{Binding !IsInitialized}">
+        <Border x:Name="StartupOverlay" Grid.Row="0" Grid.RowSpan="3" Background="{DynamicResource AppBackdropBrush}">
             <Border Classes="card" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24" MinWidth="380">
                 <StackPanel Spacing="12">
                     <TextBlock Text="正在加载本地数据…" FontWeight="SemiBold" HorizontalAlignment="Center" IsVisible="{Binding IsStartupLoadingVisible}" />
@@ -672,7 +844,7 @@
         </Border>
 
         <!-- 底部提示条（Toast） -->
-        <Border Grid.Row="0" Grid.RowSpan="3" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24" Padding="14,10" CornerRadius="10" Background="{Binding ToastTone, Converter={StaticResource ToneToBrush}, ConverterParameter=bg}" BorderBrush="{Binding ToastTone, Converter={StaticResource ToneToBrush}, ConverterParameter=border}" BorderThickness="1" IsVisible="{Binding IsToastVisible}">
+        <Border x:Name="ToastHost" Grid.Row="0" Grid.RowSpan="3" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24" Padding="14,10" CornerRadius="10" Background="{Binding ToastTone, Converter={StaticResource ToneToBrush}, ConverterParameter=bg}" BorderBrush="{Binding ToastTone, Converter={StaticResource ToneToBrush}, ConverterParameter=border}" BorderThickness="1" IsVisible="False">
             <StackPanel Orientation="Horizontal" Spacing="10">
                 <TextBlock Text="{Binding ToastMessage}" Foreground="{Binding ToastTone, Converter={StaticResource ToneToBrush}, ConverterParameter=fg}" TextWrapping="Wrap" MaxWidth="560" VerticalAlignment="Center" />
                 <Button Content="关闭" Command="{Binding DismissToastCommand}" Classes="ghost" FontSize="11" />

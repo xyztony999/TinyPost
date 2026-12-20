@@ -28,7 +28,7 @@
 
 - **唯一版本源**：`package.json` 的 `version`（`release.yml` 在手动触发且未填 `version` 时读它；打 tag 时取 tag 去 `v` 前缀）
 - tag 名固定 `vX.Y.Z`；`CHANGELOG.md` 的版本小节标题为 `## [X.Y.Z] - YYYY-MM-DD`
-- 当前基线：`0.3.0`
+- 当前基线：`0.4.0`
 
 ## 四、发版时机（默认手动）
 

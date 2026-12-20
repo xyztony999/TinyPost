@@ -10,7 +10,8 @@ namespace TinyPost.WinUI.E2E;
 /// Windows 客户端（WinUI 3）黑盒 E2E：
 /// 启动隔离数据目录的真实 exe → 建集合 → 发 POST /login → 响应断言 → 提取 token 到环境 →
 /// 保存请求 → 新建 GET /profile（Authorization: Bearer {{token}}）→ 集合运行（校验 Cookie 罐携带）→
-/// insecure 警示条 → 历史清空二次确认 → 环境编辑器核对 → 关闭重启后的数据持久化；全程保存运行态截图。
+/// insecure 警示条 → 历史清空二次确认 → 环境编辑器核对 → 关闭重启后的数据持久化；全程保存运行态截图，
+/// 并在动效触发点连拍过渡帧（motion/ 子目录）。另有一个「关闭动效」场景核对即时切换。
 /// </summary>
 public class WindowsClientE2ETests
 {
@@ -42,8 +43,9 @@ public class WindowsClientE2ETests
             session.Capture("01-initial.png");
             Assert.Equal("1", QueryScalar(dbPath, "select count(*) from environments where is_active = 1"));
 
-            // 新建集合
+            // 新建集合（连拍弹层进入帧：ContentDialog 自带的遮罩淡入 / 卡片进入动画）
             session.ClickButton("新建");
+            _output.WriteLine($"弹层进入连拍（ms）：" + string.Join(", ", session.CaptureBurst("dialog-open", 3)));
             var createDialog = session.WaitDialog("新建集合");
             var createEdit = session.FindEdits(createDialog).First();
             session.SetEditText(createEdit, "E2E 登录链");
@@ -79,6 +81,7 @@ public class WindowsClientE2ETests
             session.SetEditText(extractEdits[1], "token");
             session.Capture("04-extract-dialog.png");
             session.ClickButton("写入当前环境", extractDialog);
+            _output.WriteLine($"弹层关闭 + 提示条进入连拍（ms）：" + string.Join(", ", session.CaptureBurst("dialog-close-toast", 3)));
             session.WaitDialogGone("提取到变量");
             WinUiE2ESession.WaitUntil(() => QueryScalar(dbPath, "select variables from environments where is_active = 1").Contains("tok-e2e-123"),
                 TimeSpan.FromSeconds(10), "提取结果写入激活环境变量");
@@ -119,6 +122,7 @@ public class WindowsClientE2ETests
             // 集合运行：登录 → 获取用户，校验变量渲染与 Cookie 罐携带
             session.SelectTab("集合");
             session.ClickButton("运行");
+            _output.WriteLine($"运行面板进入连拍（ms）：" + string.Join(", ", session.CaptureBurst("run-panel", 3)));
             WinUiE2ESession.WaitUntil(() => server.ProfileCalls >= 1, TimeSpan.FromSeconds(25), "集合运行触发 /profile");
             Assert.Equal("Bearer tok-e2e-123", server.LastProfileAuthorization);
             Assert.Contains("session=e2e-cookie", server.LastProfileCookie ?? "");
@@ -127,12 +131,28 @@ public class WindowsClientE2ETests
                 TimeSpan.FromSeconds(15), "集合运行写入历史");
             session.Capture("09-collection-run.png");
 
-            // insecure 警示条
+            // 设置页：insecure 开关与警示条同步；页面切换的过渡帧用屏幕实拍连拍（PrintWindow 抓不准合成器动画）
+            session.ClickButton("设置");
+            _output.WriteLine($"页面进入连拍（ms）：" + string.Join(", ", session.CaptureBurstScreen("page-in", 9)));
+            session.WaitText("更改立即生效，并保存在本机 SQLite。");
+            session.Capture("10a-settings-page.png");
             session.SetCheckBox("允许不安全证书", true);
+            _output.WriteLine($"警示条进入连拍（ms）：" + string.Join(", ", session.CaptureBurst("banner-in", 3)));
             session.WaitText("已允许不安全证书，TLS 证书校验已关闭——仅建议用于内网自签环境");
             session.Capture("10-insecure-warning.png");
             session.SetCheckBox("允许不安全证书", false);
             session.WaitText("已允许不安全证书，TLS 证书校验已关闭——仅建议用于内网自签环境", present: false);
+            session.ClickButton("← 返回工作台");
+            _output.WriteLine($"页面返回连拍（ms）：" + string.Join(", ", session.CaptureBurstScreen("page-back", 9)));
+            session.WaitText("参与运行");
+
+            // 关于页
+            session.ClickButton("关于");
+            session.WaitText("WinUI 3 · C# / .NET 8");
+            Assert.True(session.HasText("MIT License · © 2026 TinyPost"));
+            session.Capture("10c-about-page.png");
+            session.ClickButton("← 返回工作台");
+            session.WaitText("参与运行");
 
             // 历史与清空二次确认（取消后历史保留）
             session.SelectTab("历史");
@@ -170,6 +190,31 @@ public class WindowsClientE2ETests
             Assert.Contains("tok-e2e-123", QueryScalar(Path.Combine(dataDir, "tinypost.db"), "select variables from environments where is_active = 1"));
             relaunched.Stop();
         }
+    }
+
+    [Fact]
+    public void WinUI_动效_关闭动效时页面即时切换()
+    {
+        var dataDir = Path.Combine(Path.GetTempPath(), "tinypost-e2e-motion-" + Guid.NewGuid().ToString("N"));
+        var outputDir = ResolveOutputDir();
+        Directory.CreateDirectory(outputDir);
+        // 与系统「减少动态效果」等效：所有壳层动效即时完成，只剩状态变化
+        using var session = new WinUiE2ESession(dataDir, outputDir, new Dictionary<string, string> { ["TINYPOST_REDUCED_MOTION"] = "1" });
+        session.Start();
+        session.WaitText("还没有集合");
+
+        session.ClickButton("设置");
+        _output.WriteLine($"关闭动效：页面进入连拍（ms）：" + string.Join(", ", session.CaptureBurst("reduced-page-in", 2)));
+        session.WaitText("更改立即生效，并保存在本机 SQLite。");
+        session.ClickButton("← 返回工作台");
+        _output.WriteLine($"关闭动效：页面返回连拍（ms）：" + string.Join(", ", session.CaptureBurst("reduced-page-back", 2)));
+        session.WaitText("参与运行");
+        session.ClickButton("关于");
+        session.WaitText("WinUI 3 · C# / .NET 8");
+        session.ClickButton("← 返回工作台");
+        session.WaitText("参与运行");
+        Assert.True(session.HasText("发送请求后在这里查看响应。"), "关闭动效后页面切换与内容应完整");
+        session.Stop();
     }
 
     private static AutomationElement WaitEmptyEdit(WinUiE2ESession session, string namePart)

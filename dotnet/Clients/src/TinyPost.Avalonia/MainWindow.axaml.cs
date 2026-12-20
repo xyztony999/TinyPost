@@ -14,7 +14,6 @@ namespace TinyPost.Avalonia;
 
 public sealed partial class MainWindow : Window
 {
-    private bool _syncingTimeout;
     private long? _dragActiveId;
     private long? _dragOverId;
 
@@ -24,9 +23,14 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         DataContext = ViewModel;
 
+        InitializeMotion();
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        ViewModel.Response.PropertyChanged += OnResponsePropertyChanged;
+        ViewModel.Editor.PropertyChanged += OnEditorPropertyChanged;
+        ViewModel.RunPanel.PropertyChanged += OnRunPanelPropertyChanged;
         ViewModel.ExitRequested += (_, _) => Close();
         Opened += OnOpened;
+        Activated += OnWindowActivatedForMotion;
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
     }
 
@@ -34,60 +38,44 @@ public sealed partial class MainWindow : Window
 
     private void OnOpened(object? sender, EventArgs e)
     {
-        SyncTimeoutBoxFromViewModel();
         _ = ViewModel.InitializeAsync();
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainViewModel.TimeoutSeconds))
-        {
-            SyncTimeoutBoxFromViewModel();
-        }
-        else if (e.PropertyName == nameof(MainViewModel.Modal))
+        if (e.PropertyName == nameof(MainViewModel.Modal))
         {
             FocusActiveModal();
+            OnModalChanged();
+        }
+        else if (e.PropertyName == nameof(MainViewModel.CurrentPage))
+        {
+            OnCurrentPageChanged();
+        }
+        else if (e.PropertyName == nameof(MainViewModel.IsToastVisible))
+        {
+            OnToastVisibilityChanged();
+        }
+        else if (e.PropertyName == nameof(MainViewModel.IsInitialized))
+        {
+            OnInitializedChanged();
+        }
+        else if (e.PropertyName == nameof(MainViewModel.IsInsecureWarningVisible))
+        {
+            OnInsecureWarningChanged();
         }
     }
 
-    private void SyncTimeoutBoxFromViewModel()
+    private void OnSettingsTimeoutLostFocus(object? sender, RoutedEventArgs e)
     {
-        var target = (decimal)ViewModel.TimeoutSeconds;
-        if (TimeoutBox.Value == target) return;
-        _syncingTimeout = true;
-        try
-        {
-            TimeoutBox.Value = target;
-        }
-        finally
-        {
-            _syncingTimeout = false;
-        }
+        if (sender is TextBox box) ViewModel.ApplyTimeoutText(box.Text);
     }
 
-    private void OnTimeoutValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    private void OnSettingsTimeoutKeyDown(object? sender, KeyEventArgs e)
     {
-        if (_syncingTimeout || !ViewModel.IsInitialized) return;
-        if (e.NewValue is not decimal value) return;
-        var seconds = (int)Math.Round(value);
-        if (seconds < 1) seconds = 1;
-        if (seconds > 300) seconds = 300;
-        if (TimeoutBox.Value != seconds)
-        {
-            _syncingTimeout = true;
-            try
-            {
-                TimeoutBox.Value = seconds;
-            }
-            finally
-            {
-                _syncingTimeout = false;
-            }
-        }
-        if (seconds != ViewModel.TimeoutSeconds)
-        {
-            ViewModel.UpdateTimeoutSecondsFromUi(seconds);
-        }
+        if (e.Key != Key.Enter) return;
+        if (sender is TextBox box) ViewModel.ApplyTimeoutText(box.Text);
+        e.Handled = true;
     }
 
     private void FocusActiveModal()
@@ -133,7 +121,7 @@ public sealed partial class MainWindow : Window
             if (ViewModel.HandleCtrlSCommand.CanExecute(null)) ViewModel.HandleCtrlSCommand.Execute(null);
             return;
         }
-        if (e.Key == Key.Escape && ViewModel.IsAnyModalOpen)
+        if (e.Key == Key.Escape && (ViewModel.IsAnyModalOpen || !ViewModel.IsWorkspacePage))
         {
             e.Handled = true;
             if (ViewModel.HandleEscapeCommand.CanExecute(null)) ViewModel.HandleEscapeCommand.Execute(null);

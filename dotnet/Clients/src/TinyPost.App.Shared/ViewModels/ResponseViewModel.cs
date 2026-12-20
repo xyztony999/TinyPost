@@ -67,10 +67,14 @@ public sealed class ResponseViewModel : ObservableObject
     private string _searchMatchText = "0/0";
     private string _searchPositionText = "";
     private bool _hasExtractionHits;
+    private int _version;
 
     public ObservableCollection<ExtractionHitViewModel> ExtractionHits { get; } = new();
 
     public HttpResponsePayload? Payload => _payload;
+
+    /// <summary>每次新响应（成功 / 失败 / 历史回填）写入后自增；壳层用它触发「响应到达」动效。</summary>
+    public int Version => _version;
 
     public bool HasResponse => _payload is not null;
 
@@ -249,6 +253,7 @@ public sealed class ResponseViewModel : ObservableObject
         Pretty = true;
         SelectedTabIndex = 0;
         ApplyPayload(response, historyFailed: false);
+        BumpVersion();
         RecomputeSearch(resetCurrent: true);
     }
 
@@ -275,6 +280,7 @@ public sealed class ResponseViewModel : ObservableObject
         Pretty = true;
         SelectedTabIndex = 0;
         ApplyPayload(payload, historyFailed: entry.Status is null);
+        BumpVersion();
         if (entry.DurationMs is null) DurationText = "—";
         RecomputeSearch(resetCurrent: true);
     }
@@ -290,6 +296,7 @@ public sealed class ResponseViewModel : ObservableObject
         OnPropertyChanged(nameof(HasResponse));
         OnPropertyChanged(nameof(Payload));
         OnPropertyChanged(nameof(CanSearch));
+        BumpVersion();
         OnPropertyChanged(nameof(CanExtract));
         OnPropertyChanged(nameof(SaveButtonLabel));
     }
@@ -311,6 +318,12 @@ public sealed class ResponseViewModel : ObservableObject
         RecomputeSearch(resetCurrent: true);
         OnPropertyChanged(nameof(HasResponse));
         OnPropertyChanged(nameof(Payload));
+    }
+
+    private void BumpVersion()
+    {
+        _version++;
+        OnPropertyChanged(nameof(Version));
     }
 
     public void SetSending(bool sending) => IsSending = sending;

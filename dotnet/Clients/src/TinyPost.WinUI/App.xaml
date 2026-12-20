@@ -7,57 +7,144 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <!-- 应用主题令牌放在 XamlControlsResources 之后的合并字典里，确保能覆盖控件默认强调色资源 -->
+                <ResourceDictionary>
+                    <ResourceDictionary.ThemeDictionaries>
+                        <ResourceDictionary x:Key="Light">
+                            <SolidColorBrush x:Key="AppBgBrush" Color="#f3f1ec" />
+                            <SolidColorBrush x:Key="AppSurfaceBrush" Color="#fffcf7" />
+                            <SolidColorBrush x:Key="AppSoftBrush" Color="#ebe6dc" />
+                            <SolidColorBrush x:Key="AppLineBrush" Color="#d7d0c3" />
+                            <SolidColorBrush x:Key="AppTextBrush" Color="#1f2a24" />
+                            <SolidColorBrush x:Key="AppMutedBrush" Color="#5f6b63" />
+                            <SolidColorBrush x:Key="AppAccentBrush" Color="#0f6b4c" />
+                            <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#0b563e" />
+                            <SolidColorBrush x:Key="AppAccentPressedBrush" Color="#083f2e" />
+                            <!-- 强调色之上的文字：浅色主题强调色深、用白字；深色主题强调色浅、用深字（与复选框对勾同一规则） -->
+                            <SolidColorBrush x:Key="AppOnAccentBrush" Color="#ffffff" />
+                            <SolidColorBrush x:Key="AppDisabledTextBrush" Color="#a7a49f" />
+                            <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#d8efe4" />
+                            <SolidColorBrush x:Key="AppAccentBorderBrush" Color="#9dceb8" />
+                            <SolidColorBrush x:Key="AppLogoBgBrush" Color="#1f2a24" />
+                            <SolidColorBrush x:Key="AppLogoFgBrush" Color="#3da87a" />
+                            <SolidColorBrush x:Key="AppDangerSolidBrush" Color="#9b2c2c" />
+                            <SolidColorBrush x:Key="AppDangerHoverBrush" Color="#862424" />
+                            <SolidColorBrush x:Key="AppDangerPressedBrush" Color="#701e1e" />
+                            <SolidColorBrush x:Key="AppOnDangerBrush" Color="#ffffff" />
+                            <SolidColorBrush x:Key="AppDangerBgBrush" Color="#fff1f1" />
+                            <SolidColorBrush x:Key="AppDangerBorderBrush" Color="#f0c2c2" />
+                            <SolidColorBrush x:Key="AppDangerFgBrush" Color="#9b2c2c" />
+                            <SolidColorBrush x:Key="AppWarnBgBrush" Color="#fff4e5" />
+                            <SolidColorBrush x:Key="AppWarnBorderBrush" Color="#f0d0a0" />
+                            <SolidColorBrush x:Key="AppWarnFgBrush" Color="#b45309" />
+                            <SolidColorBrush x:Key="AppBackdropBrush" Color="#801f2a24" />
+                            <SolidColorBrush x:Key="AppCodeBgBrush" Color="#fffcf7" />
+                            <!-- 系统强调色及其派生色阶：输入框焦点下划线、进度条、标签指示线等都从 SystemAccentColor 派生，
+                                 只覆盖 AccentFillColor* 这类画刷会漏掉它们（曾经漏出系统蓝的焦点下划线） -->
+                            <Color x:Key="SystemAccentColor">#0f6b4c</Color>
+                            <Color x:Key="SystemAccentColorDark1">#0b563e</Color>
+                            <Color x:Key="SystemAccentColorDark2">#083f2e</Color>
+                            <Color x:Key="SystemAccentColorDark3">#05281e</Color>
+                            <Color x:Key="SystemAccentColorLight1">#1a7d5c</Color>
+                            <Color x:Key="SystemAccentColorLight2">#2a9470</Color>
+                            <Color x:Key="SystemAccentColorLight3">#3da87a</Color>
+                            <!-- AccentButtonStyle 用的一组画刷：ContentDialog 会把「默认按钮」的样式强制换成它（模板里的
+                                 PrimaryAsDefaultButton 等状态直接取 AccentButtonStyle），弹窗主按钮的颜色由这组画刷决定。
+                                 主题字典里的同名默认值是系统强调色的别名，在主题内部解析，覆写 AccentFillColor* 碰不到它。 -->
+                            <SolidColorBrush x:Key="AccentButtonBackground" Color="#0f6b4c" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#0b563e" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#083f2e" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#ebe6dc" />
+                            <SolidColorBrush x:Key="AccentButtonForeground" Color="#ffffff" />
+                            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#ffffff" />
+                            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#ffffff" />
+                            <SolidColorBrush x:Key="AccentButtonForegroundDisabled" Color="#a7a49f" />
+                            <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="Transparent" />
+                            <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="Transparent" />
+                            <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="Transparent" />
+                            <SolidColorBrush x:Key="AccentButtonBorderBrushDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="FocusVisualPrimaryBrush" Color="#0f6b4c" />
+                            <SolidColorBrush x:Key="FocusVisualSecondaryBrush" Color="Transparent" />
+                            <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#0f6b4c" />
+                            <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#0b563e" />
+                            <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#0f6b4c" />
+                            <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#0f6b4c" />
+                            <SolidColorBrush x:Key="AccentTextFillColorSecondaryBrush" Color="#0b563e" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#0f6b4c" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#0b563e" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#0b563e" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#0f6b4c" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#0b563e" />
+                            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#ffffff" />
+                            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#ffffff" />
+                            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#ffffff" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="Dark">
+                            <SolidColorBrush x:Key="AppBgBrush" Color="#121816" />
+                            <SolidColorBrush x:Key="AppSurfaceBrush" Color="#1a221e" />
+                            <SolidColorBrush x:Key="AppSoftBrush" Color="#232c27" />
+                            <SolidColorBrush x:Key="AppLineBrush" Color="#2e3a34" />
+                            <SolidColorBrush x:Key="AppTextBrush" Color="#e8f0ea" />
+                            <SolidColorBrush x:Key="AppMutedBrush" Color="#9aaba1" />
+                            <SolidColorBrush x:Key="AppAccentBrush" Color="#3da87a" />
+                            <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#55bd90" />
+                            <SolidColorBrush x:Key="AppAccentPressedBrush" Color="#70cba4" />
+                            <SolidColorBrush x:Key="AppOnAccentBrush" Color="#0c1512" />
+                            <SolidColorBrush x:Key="AppDisabledTextBrush" Color="#74817a" />
+                            <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#1c3229" />
+                            <SolidColorBrush x:Key="AppAccentBorderBrush" Color="#2f7a58" />
+                            <SolidColorBrush x:Key="AppLogoBgBrush" Color="#e8f0ea" />
+                            <SolidColorBrush x:Key="AppLogoFgBrush" Color="#0f6b4c" />
+                            <SolidColorBrush x:Key="AppDangerSolidBrush" Color="#b23b42" />
+                            <SolidColorBrush x:Key="AppDangerHoverBrush" Color="#c94f56" />
+                            <SolidColorBrush x:Key="AppDangerPressedBrush" Color="#d9666d" />
+                            <SolidColorBrush x:Key="AppOnDangerBrush" Color="#ffffff" />
+                            <SolidColorBrush x:Key="AppDangerBgBrush" Color="#3a1f20" />
+                            <SolidColorBrush x:Key="AppDangerBorderBrush" Color="#6e3238" />
+                            <SolidColorBrush x:Key="AppDangerFgBrush" Color="#f07178" />
+                            <SolidColorBrush x:Key="AppWarnBgBrush" Color="#33290f" />
+                            <SolidColorBrush x:Key="AppWarnBorderBrush" Color="#6b5620" />
+                            <SolidColorBrush x:Key="AppWarnFgBrush" Color="#f0b429" />
+                            <SolidColorBrush x:Key="AppBackdropBrush" Color="#b30c100e" />
+                            <SolidColorBrush x:Key="AppCodeBgBrush" Color="#141b18" />
+                            <Color x:Key="SystemAccentColor">#3da87a</Color>
+                            <Color x:Key="SystemAccentColorDark1">#2f8a63</Color>
+                            <Color x:Key="SystemAccentColorDark2">#246e4f</Color>
+                            <Color x:Key="SystemAccentColorDark3">#18523a</Color>
+                            <Color x:Key="SystemAccentColorLight1">#55bd90</Color>
+                            <Color x:Key="SystemAccentColorLight2">#70cba4</Color>
+                            <Color x:Key="SystemAccentColorLight3">#8ad9b8</Color>
+                            <SolidColorBrush x:Key="AccentButtonBackground" Color="#3da87a" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#55bd90" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#70cba4" />
+                            <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#232c27" />
+                            <SolidColorBrush x:Key="AccentButtonForeground" Color="#0c1512" />
+                            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#0c1512" />
+                            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#0c1512" />
+                            <SolidColorBrush x:Key="AccentButtonForegroundDisabled" Color="#74817a" />
+                            <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="Transparent" />
+                            <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="Transparent" />
+                            <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="Transparent" />
+                            <SolidColorBrush x:Key="AccentButtonBorderBrushDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="FocusVisualPrimaryBrush" Color="#3da87a" />
+                            <SolidColorBrush x:Key="FocusVisualSecondaryBrush" Color="Transparent" />
+                            <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#3da87a" />
+                            <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#55bd90" />
+                            <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#3da87a" />
+                            <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#3da87a" />
+                            <SolidColorBrush x:Key="AccentTextFillColorSecondaryBrush" Color="#55bd90" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#3da87a" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#55bd90" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#55bd90" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#3da87a" />
+                            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#55bd90" />
+                            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#0c1512" />
+                            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#0c1512" />
+                            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#0c1512" />
+                        </ResourceDictionary>
+                    </ResourceDictionary.ThemeDictionaries>
+                </ResourceDictionary>
             </ResourceDictionary.MergedDictionaries>
-            <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="AppBgBrush" Color="#f3f1ec" />
-                    <SolidColorBrush x:Key="AppSurfaceBrush" Color="#fffcf7" />
-                    <SolidColorBrush x:Key="AppSoftBrush" Color="#ebe6dc" />
-                    <SolidColorBrush x:Key="AppLineBrush" Color="#d7d0c3" />
-                    <SolidColorBrush x:Key="AppTextBrush" Color="#1f2a24" />
-                    <SolidColorBrush x:Key="AppMutedBrush" Color="#5f6b63" />
-                    <SolidColorBrush x:Key="AppAccentBrush" Color="#0f6b4c" />
-                    <SolidColorBrush x:Key="AppAccentStrongBrush" Color="#0b563e" />
-                    <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#d8efe4" />
-                    <SolidColorBrush x:Key="AppAccentBorderBrush" Color="#9dceb8" />
-                    <SolidColorBrush x:Key="AppDangerSolidBrush" Color="#9b2c2c" />
-                    <SolidColorBrush x:Key="AppOnDangerBrush" Color="#ffffff" />
-                    <SolidColorBrush x:Key="AppDangerBgBrush" Color="#fff1f1" />
-                    <SolidColorBrush x:Key="AppDangerBorderBrush" Color="#f0c2c2" />
-                    <SolidColorBrush x:Key="AppDangerFgBrush" Color="#9b2c2c" />
-                    <SolidColorBrush x:Key="AppWarnBgBrush" Color="#fff4e5" />
-                    <SolidColorBrush x:Key="AppWarnBorderBrush" Color="#f0d0a0" />
-                    <SolidColorBrush x:Key="AppWarnFgBrush" Color="#b45309" />
-                    <SolidColorBrush x:Key="AppBackdropBrush" Color="#801f2a24" />
-                    <SolidColorBrush x:Key="AppCodeBgBrush" Color="#fffcf7" />
-                    <SolidColorBrush x:Key="FocusVisualPrimaryBrush" Color="#0f6b4c" />
-                    <SolidColorBrush x:Key="FocusVisualSecondaryBrush" Color="Transparent" />
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="AppBgBrush" Color="#121816" />
-                    <SolidColorBrush x:Key="AppSurfaceBrush" Color="#1a221e" />
-                    <SolidColorBrush x:Key="AppSoftBrush" Color="#232c27" />
-                    <SolidColorBrush x:Key="AppLineBrush" Color="#2e3a34" />
-                    <SolidColorBrush x:Key="AppTextBrush" Color="#e8f0ea" />
-                    <SolidColorBrush x:Key="AppMutedBrush" Color="#9aaba1" />
-                    <SolidColorBrush x:Key="AppAccentBrush" Color="#3da87a" />
-                    <SolidColorBrush x:Key="AppAccentStrongBrush" Color="#55bd90" />
-                    <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#1c3229" />
-                    <SolidColorBrush x:Key="AppAccentBorderBrush" Color="#2f7a58" />
-                    <SolidColorBrush x:Key="AppDangerSolidBrush" Color="#b23b42" />
-                    <SolidColorBrush x:Key="AppOnDangerBrush" Color="#ffffff" />
-                    <SolidColorBrush x:Key="AppDangerBgBrush" Color="#3a1f20" />
-                    <SolidColorBrush x:Key="AppDangerBorderBrush" Color="#6e3238" />
-                    <SolidColorBrush x:Key="AppDangerFgBrush" Color="#f07178" />
-                    <SolidColorBrush x:Key="AppWarnBgBrush" Color="#33290f" />
-                    <SolidColorBrush x:Key="AppWarnBorderBrush" Color="#6b5620" />
-                    <SolidColorBrush x:Key="AppWarnFgBrush" Color="#f0b429" />
-                    <SolidColorBrush x:Key="AppBackdropBrush" Color="#b30c100e" />
-                    <SolidColorBrush x:Key="AppCodeBgBrush" Color="#141b18" />
-                    <SolidColorBrush x:Key="FocusVisualPrimaryBrush" Color="#3da87a" />
-                    <SolidColorBrush x:Key="FocusVisualSecondaryBrush" Color="Transparent" />
-                </ResourceDictionary>
-            </ResourceDictionary.ThemeDictionaries>
 
             <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
             <converters:ToneToBrushConverter x:Key="ToneToBrush" />
@@ -65,35 +152,146 @@
             <FontFamily x:Key="MonoFontFamily">Cascadia Code, Sarasa Mono SC, Consolas, Microsoft YaHei UI</FontFamily>
             <FontFamily x:Key="SansFontFamily">Segoe UI, Microsoft YaHei UI, PingFang SC</FontFamily>
 
-
             <Style x:Key="CardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{ThemeResource AppSurfaceBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource AppLineBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="10" />
-                <Setter Property="Padding" Value="12" />
+                <Setter Property="Padding" Value="16" />
             </Style>
             <Style x:Key="BadgeStyle" TargetType="Border">
                 <Setter Property="CornerRadius" Value="6" />
-                <Setter Property="Padding" Value="6,1" />
+                <Setter Property="Padding" Value="8,2" />
             </Style>
             <Style x:Key="GhostButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderBrush" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="6" />
-                <Setter Property="Padding" Value="8,4" />
-                <Setter Property="MinHeight" Value="28" />
+                <Setter Property="Padding" Value="10,6" />
+                <Setter Property="MinHeight" Value="34" />
                 <Setter Property="MinWidth" Value="0" />
                 <Setter Property="Foreground" Value="{ThemeResource AppMutedBrush}" />
+            </Style>
+            <!-- 主操作按钮：默认模板的 PointerOver / Pressed / Disabled 状态会把底色换成系统灰、字换成系统前景色，
+                 自定义 Background 一悬停就丢。这里只替换模板里的状态颜色，其余沿用默认按钮样式；
+                 悬停 / 按下更深、深色主题下字用深色，与 Avalonia 端同一组颜色。 -->
+            <Style x:Key="AppPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Background" Value="{ThemeResource AppAccentBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource AppOnAccentBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="Padding" Value="14,7" />
+                <Setter Property="MinHeight" Value="34" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <ContentPresenter x:Name="ContentPresenter"
+                                              Background="{TemplateBinding Background}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              BorderBrush="{TemplateBinding BorderBrush}"
+                                              BorderThickness="{TemplateBinding BorderThickness}"
+                                              CornerRadius="{TemplateBinding CornerRadius}"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              ContentTransitions="{TemplateBinding ContentTransitions}"
+                                              AutomationProperties.AccessibilityView="Raw"
+                                              Control.IsTemplateFocusTarget="True">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <Storyboard>
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Background">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource AppAccentHoverBrush}" />
+                                                </ObjectAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <Storyboard>
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Background">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource AppAccentPressedBrush}" />
+                                                </ObjectAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <Storyboard>
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Background">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource AppSoftBrush}" />
+                                                </ObjectAnimationUsingKeyFrames>
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Foreground">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource AppDisabledTextBrush}" />
+                                                </ObjectAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </ContentPresenter>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
             <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
                 <Setter Property="Background" Value="{ThemeResource AppDangerSolidBrush}" />
                 <Setter Property="Foreground" Value="{ThemeResource AppOnDangerBrush}" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="CornerRadius" Value="6" />
-                <Setter Property="Padding" Value="12,6" />
-                <Setter Property="MinHeight" Value="30" />
+                <Setter Property="Padding" Value="14,8" />
+                <Setter Property="MinHeight" Value="36" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <ContentPresenter x:Name="ContentPresenter"
+                                              Background="{TemplateBinding Background}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              BorderBrush="{TemplateBinding BorderBrush}"
+                                              BorderThickness="{TemplateBinding BorderThickness}"
+                                              CornerRadius="{TemplateBinding CornerRadius}"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              ContentTransitions="{TemplateBinding ContentTransitions}"
+                                              AutomationProperties.AccessibilityView="Raw"
+                                              Control.IsTemplateFocusTarget="True">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <Storyboard>
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Background">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource AppDangerHoverBrush}" />
+                                                </ObjectAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <Storyboard>
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Background">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource AppDangerPressedBrush}" />
+                                                </ObjectAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <Storyboard>
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Background">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource AppSoftBrush}" />
+                                                </ObjectAnimationUsingKeyFrames>
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Foreground">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource AppDisabledTextBrush}" />
+                                                </ObjectAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </ContentPresenter>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
         </ResourceDictionary>
     </Application.Resources>

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.UI;
 using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -25,7 +26,6 @@ public sealed partial class MainWindow : Window
     private static extern uint GetDpiForWindow(IntPtr hwnd);
 
     private readonly UISettings _uiSettings = new();
-    private bool _syncingTimeout;
     private ContentDialog? _openDialog;
     private long? _dragActiveId;
     private long? _dragOverId;
@@ -35,10 +35,35 @@ public sealed partial class MainWindow : Window
         ViewModel = TinyPostApp.CreateDefaultViewModel(new FileDialogService(this), new ClipboardService());
         InitializeComponent();
 
+        try
+        {
+            ExtendsContentIntoTitleBar = true;
+            SetTitleBar(AppTitleBar);
+        }
+        catch
+        {
+            // 自定义标题栏在部分宿主环境不可用：退回系统标题栏
+        }
+
+        try
+        {
+            var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "tinypost.ico");
+            if (File.Exists(iconPath)) AppWindow.SetIcon(iconPath);
+        }
+        catch
+        {
+            // 图标加载失败不影响启动
+        }
+
         RootGrid.DataContext = ViewModel;
         RootGrid.Loaded += OnRootLoaded;
+        InitializeMotion();
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        ViewModel.Response.PropertyChanged += OnResponsePropertyChanged;
+        ViewModel.Editor.PropertyChanged += OnEditorPropertyChanged;
+        ViewModel.RunPanel.PropertyChanged += OnRunPanelPropertyChanged;
         ViewModel.ExitRequested += (_, _) => Close();
+        Activated += OnWindowActivatedForMotion;
 
         AddAccelerator(RootGrid, VirtualKey.Enter, VirtualKeyModifiers.Control, (_, args) =>
         {
@@ -52,7 +77,7 @@ public sealed partial class MainWindow : Window
         });
         AddAccelerator(RootGrid, VirtualKey.Escape, VirtualKeyModifiers.None, (_, args) =>
         {
-            if (!ViewModel.IsAnyModalOpen) return;
+            if (!ViewModel.IsAnyModalOpen && ViewModel.IsWorkspacePage) return;
             args.Handled = true;
             if (ViewModel.HandleEscapeCommand.CanExecute(null)) ViewModel.HandleEscapeCommand.Execute(null);
         });
@@ -75,7 +100,7 @@ public sealed partial class MainWindow : Window
         try
         {
             var scale = GetDpiScale();
-            AppWindow.Resize(new SizeInt32((int)Math.Round(1280 * scale), (int)Math.Round(840 * scale)));
+            AppWindow.Resize(new SizeInt32((int)Math.Round(1320 * scale), (int)Math.Round(880 * scale)));
             AppWindow.Changed += OnAppWindowChanged;
         }
         catch
@@ -114,7 +139,6 @@ public sealed partial class MainWindow : Window
     private void OnRootLoaded(object sender, RoutedEventArgs e)
     {
         UpdateSystemTheme();
-        SyncTimeoutBoxFromViewModel();
         _ = ViewModel.InitializeAsync();
     }
 
@@ -130,10 +154,34 @@ public sealed partial class MainWindow : Window
             {
                 dialog.RequestedTheme = RootGrid.RequestedTheme;
             }
+            ApplyTitleBarTheme(dark);
         }
         catch
         {
             // 读取系统主题失败时保持默认主题
+        }
+    }
+
+    private void ApplyTitleBarTheme(bool dark)
+    {
+        try
+        {
+            if (!AppWindowTitleBar.IsCustomizationSupported()) return;
+            var titleBar = AppWindow.TitleBar;
+            var foreground = dark ? Color.FromArgb(255, 0xe8, 0xf0, 0xea) : Color.FromArgb(255, 0x1f, 0x2a, 0x24);
+            var muted = dark ? Color.FromArgb(255, 0x9a, 0xab, 0xa1) : Color.FromArgb(255, 0x5f, 0x6b, 0x63);
+            titleBar.ButtonBackgroundColor = Colors.Transparent;
+            titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
+            titleBar.ButtonForegroundColor = foreground;
+            titleBar.ButtonHoverForegroundColor = foreground;
+            titleBar.ButtonPressedForegroundColor = foreground;
+            titleBar.ButtonInactiveForegroundColor = muted;
+            titleBar.ButtonHoverBackgroundColor = dark ? Color.FromArgb(36, 255, 255, 255) : Color.FromArgb(20, 0, 0, 0);
+            titleBar.ButtonPressedBackgroundColor = dark ? Color.FromArgb(51, 255, 255, 255) : Color.FromArgb(34, 0, 0, 0);
+        }
+        catch
+        {
+            // 标题栏颜色自定义失败时保持系统默认
         }
     }
 
@@ -152,55 +200,38 @@ public sealed partial class MainWindow : Window
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainViewModel.TimeoutSeconds))
-        {
-            SyncTimeoutBoxFromViewModel();
-        }
-        else if (e.PropertyName == nameof(MainViewModel.Modal))
+        if (e.PropertyName == nameof(MainViewModel.Modal))
         {
             SyncDialogToModal();
         }
+        else if (e.PropertyName == nameof(MainViewModel.CurrentPage))
+        {
+            OnCurrentPageChanged();
+        }
+        else if (e.PropertyName == nameof(MainViewModel.IsToastVisible))
+        {
+            OnToastVisibilityChanged();
+        }
+        else if (e.PropertyName == nameof(MainViewModel.IsInitialized))
+        {
+            OnInitializedChanged();
+        }
+        else if (e.PropertyName == nameof(MainViewModel.IsInsecureWarningVisible))
+        {
+            OnInsecureWarningChanged();
+        }
     }
 
-    private void SyncTimeoutBoxFromViewModel()
+    private void OnSettingsTimeoutLostFocus(object sender, RoutedEventArgs e)
     {
-        if (TimeoutBox is null) return;
-        var target = ViewModel.TimeoutSeconds;
-        if (Math.Abs(TimeoutBox.Value - target) < 0.0001) return;
-        _syncingTimeout = true;
-        try
-        {
-            TimeoutBox.Value = target;
-        }
-        finally
-        {
-            _syncingTimeout = false;
-        }
+        if (sender is TextBox box) ViewModel.ApplyTimeoutText(box.Text);
     }
 
-    private void OnTimeoutValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
+    private void OnSettingsTimeoutKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (_syncingTimeout || !ViewModel.IsInitialized) return;
-        if (double.IsNaN(args.NewValue)) return;
-        var seconds = (int)Math.Round(args.NewValue);
-        if (seconds < 1) seconds = 1;
-        if (seconds > 300) seconds = 300;
-        if (Math.Abs(sender.Value - seconds) > 0.0001)
-        {
-            _syncingTimeout = true;
-            try
-            {
-                sender.Value = seconds;
-            }
-            finally
-            {
-                _syncingTimeout = false;
-            }
-        }
-        if (seconds != ViewModel.TimeoutSeconds)
-        {
-            ViewModel.UpdateTimeoutSecondsFromUi(seconds);
-        }
+        if (e.Key != VirtualKey.Enter) return;
+        if (sender is TextBox box) ViewModel.ApplyTimeoutText(box.Text);
+        e.Handled = true;
     }
 
     private static void ExecuteCommand(IRelayCommand command)
@@ -248,7 +279,7 @@ public sealed partial class MainWindow : Window
             {
                 target.PrimaryButtonStyle = ViewModel.Confirm.IsDanger
                     ? Application.Current.Resources["DangerButtonStyle"] as Style
-                    : Application.Current.Resources["AccentButtonStyle"] as Style;
+                    : Application.Current.Resources["AppPrimaryButtonStyle"] as Style;
             }
             try
             {

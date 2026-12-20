@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converters="using:TinyPost.Avalonia.Converters"
+    xmlns:fluent="using:Avalonia.Themes.Fluent"
     RequestedThemeVariant="Default">
     <Application.Resources>
         <ResourceDictionary>
@@ -16,7 +17,16 @@
                     <SolidColorBrush x:Key="AppMutedBrush" Color="#5f6b63" />
                     <SolidColorBrush x:Key="AppAccentBrush" Color="#0f6b4c" />
                     <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#d8efe4" />
+                    <SolidColorBrush x:Key="AppLogoBgBrush" Color="#1f2a24" />
+                    <SolidColorBrush x:Key="AppLogoFgBrush" Color="#3da87a" />
+                    <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#0b563e" />
+                    <SolidColorBrush x:Key="AppAccentPressedBrush" Color="#083f2e" />
+                    <!-- 强调色之上的文字：浅色主题强调色深、用白字；深色主题强调色浅、用深字（与复选框对勾同一规则） -->
+                    <SolidColorBrush x:Key="AppOnAccentBrush" Color="#ffffff" />
+                    <SolidColorBrush x:Key="AppDisabledTextBrush" Color="#a7a49f" />
                     <SolidColorBrush x:Key="AppDangerSolidBrush" Color="#9b2c2c" />
+                    <SolidColorBrush x:Key="AppDangerHoverBrush" Color="#862424" />
+                    <SolidColorBrush x:Key="AppDangerPressedBrush" Color="#701e1e" />
                     <SolidColorBrush x:Key="AppDangerBgBrush" Color="#fff1f1" />
                     <SolidColorBrush x:Key="AppDangerBorderBrush" Color="#f0c2c2" />
                     <SolidColorBrush x:Key="AppDangerFgBrush" Color="#9b2c2c" />
@@ -35,7 +45,19 @@
                     <SolidColorBrush x:Key="AppMutedBrush" Color="#9aaba1" />
                     <SolidColorBrush x:Key="AppAccentBrush" Color="#3da87a" />
                     <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#1c3229" />
+                    <SolidColorBrush x:Key="AppLogoBgBrush" Color="#e8f0ea" />
+                    <SolidColorBrush x:Key="AppLogoFgBrush" Color="#0f6b4c" />
+                    <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#55bd90" />
+                    <SolidColorBrush x:Key="AppAccentPressedBrush" Color="#70cba4" />
+                    <SolidColorBrush x:Key="AppOnAccentBrush" Color="#0c1512" />
+                    <SolidColorBrush x:Key="AppDisabledTextBrush" Color="#74817a" />
+                    <!-- 主题默认给勾选框配白色对勾；深色主题强调色是浅绿，白勾对比度不足，改成深色（WinUI 的做法） -->
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#0c1512" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#0c1512" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#0c1512" />
                     <SolidColorBrush x:Key="AppDangerSolidBrush" Color="#b23b42" />
+                    <SolidColorBrush x:Key="AppDangerHoverBrush" Color="#c94f56" />
+                    <SolidColorBrush x:Key="AppDangerPressedBrush" Color="#d9666d" />
                     <SolidColorBrush x:Key="AppDangerBgBrush" Color="#3a1f20" />
                     <SolidColorBrush x:Key="AppDangerBorderBrush" Color="#6e3238" />
                     <SolidColorBrush x:Key="AppDangerFgBrush" Color="#f07178" />
@@ -53,43 +75,155 @@
         </ResourceDictionary>
     </Application.Resources>
     <Application.Styles>
-        <FluentTheme />
+        <!-- 品牌强调色只能走 FluentTheme.Palettes。accent 按钮 / 复选框 / 进度条 / 文本选区的画刷定义在主题自己的
+             资源字典里，它们解析 SystemAccentColor 时先命中主题内置的 SystemAccentColors（平台强调色，取不到就是
+             默认蓝 #0078D7），在 Application.Resources 里覆写 SystemAccentColor 只对从窗口发起的查找生效，
+             像素照样是蓝的；调色板在主题字典里排在 SystemAccentColors 之后，才是有效的入口。 -->
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Light" Accent="#0f6b4c" />
+                <ColorPaletteResources x:Key="Dark" Accent="#3da87a" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
+        <Style Selector="TabItem">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="12,6" />
+        </Style>
         <Style Selector="Border.card">
             <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource AppLineBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Padding" Value="12" />
+            <Setter Property="Padding" Value="16" />
         </Style>
         <Style Selector="Border.badge">
             <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="Padding" Value="8,2" />
         </Style>
         <Style Selector="Button.ghost">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="8,4" />
-            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="MinHeight" Value="34" />
             <Setter Property="MinWidth" Value="0" />
             <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+        </Style>
+        <!-- 禁用态：Fluent 给所有按钮铺灰底，ghost 按钮应当保持透明、只把字变淡（与 WinUI 端一致）。
+             模板内部 ContentPresenter 的状态样式要指到 /template/ 才覆盖得了主题。 -->
+        <Style Selector="Button.ghost:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource AppDisabledTextBrush}" />
         </Style>
         <Style Selector="Button.danger">
             <Setter Property="Background" Value="{DynamicResource AppDangerSolidBrush}" />
             <Setter Property="Foreground" Value="White" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="12,6" />
-            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="MinHeight" Value="36" />
         </Style>
+        <!-- danger 的悬停 / 按下若不接管，主题会换成浅灰底，红按钮一悬停就变成灰块。 -->
+        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppDangerHoverBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppDangerPressedBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.danger:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppSoftBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppDisabledTextBrush}" />
+        </Style>
+        <!-- accent 的底色由 Fluent 主题自带的 Button.accent 类提供，颜色取自上面的调色板；这里补布局和状态色。
+             悬停 / 按下改成与 WinUI 端一致的「更深」——主题默认是更浅的 SystemAccentColorLight1；
+             字色主题固定给白色，深色主题强调色是浅绿，要用 AppOnAccentBrush。 -->
         <Style Selector="Button.accent">
             <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="{DynamicResource AppOnAccentBrush}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="12,6" />
-            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.accent /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource AppOnAccentBrush}" />
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppOnAccentBrush}" />
+        </Style>
+        <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppAccentPressedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppOnAccentBrush}" />
+        </Style>
+        <Style Selector="Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppSoftBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppDisabledTextBrush}" />
+        </Style>
+
+        <!-- 动效：列表项 / 运行步骤进入时淡入上浮（Style.Animations，元素进入可视树时播放）。
+             时长与位移对应 TinyPost.App.Shared 的 Motion 令牌；只在根 Window 带 motion 类时生效，
+             系统开启「减少动态效果」时移除该类。位移动的是 TranslateTransform.Y：Avalonia 11 的关键帧动画
+             不支持直接动 RenderTransform（运行时抛异常），所以这些元素自带一个 TranslateTransform。
+             其余动效（页面切换 / 弹层 / Toast / 警示条 / 运行面板 / 标签页 / 响应到达）是条件触发的，
+             由 MainWindow.Motion.cs 用命令式动画实现——Avalonia 11.2 的样式动画只在挂载时触发，
+             类名事后变为匹配不会重播，属性过渡做位移也会卡住。 -->
+        <Style Selector="Window.motion Border.riseIn">
+            <Style.Animations>
+                <Animation Duration="0:0:0.16">
+                    <Animation.Easing>
+                        <CubicEaseOut />
+                    </Animation.Easing>
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="TranslateTransform.Y" Value="4" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="TranslateTransform.Y" Value="0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Window.motion StackPanel.riseIn">
+            <Style.Animations>
+                <Animation Duration="0:0:0.16">
+                    <Animation.Easing>
+                        <CubicEaseOut />
+                    </Animation.Easing>
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="TranslateTransform.Y" Value="4" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="TranslateTransform.Y" Value="0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Window.motion Button.riseIn">
+            <Style.Animations>
+                <Animation Duration="0:0:0.16">
+                    <Animation.Easing>
+                        <CubicEaseOut />
+                    </Animation.Easing>
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="TranslateTransform.Y" Value="4" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="TranslateTransform.Y" Value="0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
         </Style>
     </Application.Styles>
 </Application>

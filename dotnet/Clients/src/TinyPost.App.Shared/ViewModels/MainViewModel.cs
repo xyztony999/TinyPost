@@ -148,6 +148,7 @@ public sealed partial class MainViewModel : ObservableObject
         _guardedCommands.Add(EditActiveEnvironmentCommand);
         _guardedCommands.Add(NewEnvironmentCommand);
 
+        InitializePages();
         UpdateActiveTlsSummary();
     }
 
@@ -564,6 +565,10 @@ public sealed partial class MainViewModel : ObservableObject
             case ActiveModal.Prompt:
                 CancelPrompt();
                 break;
+        }
+        if (_modal == ActiveModal.None && _currentPage != AppPage.Workspace)
+        {
+            CurrentPage = AppPage.Workspace;
         }
     }
 

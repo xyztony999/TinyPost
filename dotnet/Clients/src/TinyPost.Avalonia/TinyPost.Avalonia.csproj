@@ -15,4 +15,11 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.7" />
     <ProjectReference Include="..\TinyPost.App.Shared\TinyPost.App.Shared.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 动效无头测试需要访问 x:Name 生成字段与 MotionPreferences -->
+    <InternalsVisibleTo Include="TinyPost.Avalonia.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="..\..\..\..\brand\icon-256.png" Link="Assets\tinypost.png" />
+  </ItemGroup>
 </Project>

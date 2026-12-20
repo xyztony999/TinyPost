@@ -1,0 +1,134 @@
+[
+ {
+  "file": "0000-ready+0ms.png",
+  "tMs": 0,
+  "marker": "ready",
+  "offsetMs": 0
+ },
+ {
+  "file": "0034-page-in+0ms.png",
+  "tMs": 1484,
+  "marker": "page-in",
+  "offsetMs": 0
+ },
+ {
+  "file": "0036-page-in+110ms.png",
+  "tMs": 1594,
+  "marker": "page-in",
+  "offsetMs": 110
+ },
+ {
+  "file": "0038-page-in+219ms.png",
+  "tMs": 1703,
+  "marker": "page-in",
+  "offsetMs": 219
+ },
+ {
+  "file": "0040-page-in+329ms.png",
+  "tMs": 1813,
+  "marker": "page-in",
+  "offsetMs": 329
+ },
+ {
+  "file": "0058-page-back+0ms.png",
+  "tMs": 2688,
+  "marker": "page-back",
+  "offsetMs": 0
+ },
+ {
+  "file": "0060-page-back+93ms.png",
+  "tMs": 2781,
+  "marker": "page-back",
+  "offsetMs": 93
+ },
+ {
+  "file": "0062-page-back+203ms.png",
+  "tMs": 2891,
+  "marker": "page-back",
+  "offsetMs": 203
+ },
+ {
+  "file": "0065-page-back+343ms.png",
+  "tMs": 3031,
+  "marker": "page-back",
+  "offsetMs": 343
+ },
+ {
+  "file": "0088-modal-in+0ms.png",
+  "tMs": 3984,
+  "marker": "modal-in",
+  "offsetMs": 0
+ },
+ {
+  "file": "0091-modal-in+157ms.png",
+  "tMs": 4141,
+  "marker": "modal-in",
+  "offsetMs": 157
+ },
+ {
+  "file": "0113-modal-close+0ms.png",
+  "tMs": 5094,
+  "marker": "modal-close",
+  "offsetMs": 0
+ },
+ {
+  "file": "0117-modal-close+187ms.png",
+  "tMs": 5281,
+  "marker": "modal-close",
+  "offsetMs": 187
+ },
+ {
+  "file": "0139-toast-in+0ms.png",
+  "tMs": 6281,
+  "marker": "toast-in",
+  "offsetMs": 0
+ },
+ {
+  "file": "0142-toast-in+172ms.png",
+  "tMs": 6453,
+  "marker": "toast-in",
+  "offsetMs": 172
+ },
+ {
+  "file": "0164-toast-out+0ms.png",
+  "tMs": 7500,
+  "marker": "toast-out",
+  "offsetMs": 0
+ },
+ {
+  "file": "0167-toast-out+171ms.png",
+  "tMs": 7671,
+  "marker": "toast-out",
+  "offsetMs": 171
+ },
+ {
+  "file": "0183-banner-in+0ms.png",
+  "tMs": 8391,
+  "marker": "banner-in",
+  "offsetMs": 0
+ },
+ {
+  "file": "0187-banner-in+187ms.png",
+  "tMs": 8578,
+  "marker": "banner-in",
+  "offsetMs": 187
+ },
+ {
+  "file": "0205-banner-out+0ms.png",
+  "tMs": 9391,
+  "marker": "banner-out",
+  "offsetMs": 0
+ },
+ {
+  "file": "0208-banner-out+155ms.png",
+  "tMs": 9546,
+  "marker": "banner-out",
+  "offsetMs": 155
+ },
+ {
+  "file": "0225-done+0ms.png",
+  "tMs": 10296,
+  "marker": "done",
+  "offsetMs": 0
+ }
+]
