@@ -15,6 +15,9 @@ dist-installer
 # Security scanner local state
 .mimosa/
 
+# Cloudflare Wrangler local state
+.wrangler/
+
 # Python bytecode
 __pycache__/
 *.pyc
