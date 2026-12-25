@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鉴权与证书 — TinyPost 使用手册</title>
+<meta name="description" content="TinyPost 使用手册：快速上手、界面速览、环境变量、鉴权与证书、请求体、集合运行、历史与导入导出、设置、快捷键、数据与兼容、安装与卸载、常见问题。">
+<meta name="theme-color" content="#121816">
+<meta property="og:type" content="article">
+<meta property="og:title" content="鉴权与证书 — TinyPost 使用手册">
+<meta property="og:description" content="TinyPost 使用手册：速览与详细章节。">
+<meta property="og:image" content="../assets/og-image.png">
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../styles.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="../index.html" aria-label="TinyPost 首页">
+      <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span class="brand-name">TinyPost</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a class="nav-sec" href="../index.html">首页</a>
+      <a class="nav-sec" href="../index.html#features">能做什么</a>
+      <a href="../manual.html" aria-current="true">使用手册</a>
+      <a class="nav-dl" href="../index.html#download">下载</a>
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="docs wrap">
+<aside class="docs-side" aria-label="手册目录">
+<div class="group">
+<ul>
+<li><a href="../manual.html" class="top-link">手册速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">开始</p>
+<ul>
+<li><a href="../docs/start.html">快速开始</a></li>
+<li><a href="../docs/interface.html">界面速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">使用</p>
+<ul>
+<li><a href="../docs/environments.html">环境与变量</a></li>
+<li><a href="../docs/auth-tls.html" class="on" aria-current="page">鉴权与证书</a></li>
+<li><a href="../docs/body.html">请求体</a></li>
+<li><a href="../docs/collection-run.html">集合与集合运行</a></li>
+<li><a href="../docs/history-import.html">历史、导入与导出</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">参考</p>
+<ul>
+<li><a href="../docs/settings.html">设置</a></li>
+<li><a href="../docs/shortcuts.html">快捷键</a></li>
+<li><a href="../docs/data.html">数据与兼容</a></li>
+<li><a href="../docs/install.html">安装、升级与卸载</a></li>
+<li><a href="../docs/faq.html">常见问题</a></li>
+</ul></div>
+</aside>
+    <div class="docs-main">
+      <p class="crumbs"><a href="../manual.html">使用手册</a> / 鉴权与证书</p>
+<header class="docs-head">
+        <h1>鉴权与证书</h1>
+        <p class="lead">Auth 标签负责请求级的鉴权；客户端证书按环境配置；「允许不安全证书」是最后的测试手段。</p>
+      </header>
+
+      <section id="auth">
+        <h2>Auth 标签</h2>
+        <p>在「Auth」标签选择「类型」：</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>类型</th><th>填写内容</th></tr>
+          <tr><td>None</td><td>不添加鉴权。</td></tr>
+          <tr><td>Bearer</td><td>Token，支持 <code>{{token}}</code> 这类变量。</td></tr>
+          <tr><td>Basic</td><td>Username 与 Password。</td></tr>
+          <tr><td>API Key</td><td>Key（默认 <code>X-API-Key</code>）与 Value，值支持 <code>{{token}}</code>。</td></tr>
+        </table></div>
+        <p>请求会按所选类型生成对应的鉴权头；如果同时在 Headers 里手写了同名头，以 Headers 里的为准。</p>
+      </section>
+
+      <section id="tls">
+        <h2>客户端证书</h2>
+        <p>在环境编辑器的「客户端证书」里配置，随环境保存：</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>字段</th><th>说明</th></tr>
+          <tr><td>证书</td><td>客户端证书文件路径（「选择证书」）。</td></tr>
+          <tr><td>私钥</td><td>私钥文件路径（「选择私钥」）。</td></tr>
+          <tr><td>CA</td><td>CA 证书文件路径（「选择 CA」）。</td></tr>
+          <tr><td>口令</td><td>客户端证书口令，只留在本次运行的内存里，不会写入数据库。</td></tr>
+        </table></div>
+        <p>只有 https 请求会用到这套证书；填了证书的环境，顶栏状态摘要里的「环境 TLS」会显示为已配置，也可以点「编辑环境 TLS」直接修改当前环境的证书。</p>
+      </section>
+
+      <section id="insecure">
+        <h2>允许不安全证书</h2>
+        <div class="note-warn">打开后跳过 TLS 证书校验，仅建议用于内网自签环境；顶栏下方会常驻提示条，提醒当前状态。能用客户端证书或 CA 解决时，优先配置证书。</div>
+        <p>开关在「设置」页的请求组里，默认关闭；顶栏状态摘要会显示当前是开还是关。它对所有环境生效，开启期间界面常驻警示条，关掉即恢复系统默认校验。</p>
+      </section>
+
+      <section id="troubleshoot">
+        <h2>证书报错时按这个顺序查</h2>
+        <ol>
+          <li>确认地址是 <code>https://</code> 且主机名与证书一致。</li>
+          <li>自签或内网 CA：在环境编辑器「客户端证书」里填对的 CA（以及服务端要求的客户端证书与私钥）。</li>
+          <li>证书带口令：在「口令」里填，口令只在本次运行内存里。</li>
+          <li>确认是测试环境、且没有别的办法时，再到「设置」里打开「允许不安全证书」，用完记得关掉。</li>
+        </ol>
+      </section>
+<nav class="pager" aria-label="上一页与下一页">
+<a class="prev" href="../docs/environments.html"><span class="dir">上一页</span>环境与变量</a>
+<a class="next" href="../docs/body.html"><span class="dir">下一页</span>请求体</a>
+</nav>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <svg class="brand-mark sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span>TinyPost。跑在本机，离线可用。</span>
+    </div>
+    <nav class="foot-nav" aria-label="页脚">
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+      <a href="https://github.com/xyztony999/TinyPost/releases" rel="noopener">Releases</a>
+      <a href="https://github.com/xyztony999/TinyPost/issues" rel="noopener">Issues</a>
+      <a href="https://github.com/xyztony999/TinyPost/blob/master/LICENSE" rel="noopener">MIT</a>
+    </nav>
+  </div>
+</footer>
+<script src="../app.js" defer></script>
+</body>
+</html>

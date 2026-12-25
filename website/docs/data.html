@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据与兼容 — TinyPost 使用手册</title>
+<meta name="description" content="TinyPost 使用手册：快速上手、界面速览、环境变量、鉴权与证书、请求体、集合运行、历史与导入导出、设置、快捷键、数据与兼容、安装与卸载、常见问题。">
+<meta name="theme-color" content="#121816">
+<meta property="og:type" content="article">
+<meta property="og:title" content="数据与兼容 — TinyPost 使用手册">
+<meta property="og:description" content="TinyPost 使用手册：速览与详细章节。">
+<meta property="og:image" content="../assets/og-image.png">
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../styles.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="../index.html" aria-label="TinyPost 首页">
+      <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span class="brand-name">TinyPost</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a class="nav-sec" href="../index.html">首页</a>
+      <a class="nav-sec" href="../index.html#features">能做什么</a>
+      <a href="../manual.html" aria-current="true">使用手册</a>
+      <a class="nav-dl" href="../index.html#download">下载</a>
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="docs wrap">
+<aside class="docs-side" aria-label="手册目录">
+<div class="group">
+<ul>
+<li><a href="../manual.html" class="top-link">手册速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">开始</p>
+<ul>
+<li><a href="../docs/start.html">快速开始</a></li>
+<li><a href="../docs/interface.html">界面速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">使用</p>
+<ul>
+<li><a href="../docs/environments.html">环境与变量</a></li>
+<li><a href="../docs/auth-tls.html">鉴权与证书</a></li>
+<li><a href="../docs/body.html">请求体</a></li>
+<li><a href="../docs/collection-run.html">集合与集合运行</a></li>
+<li><a href="../docs/history-import.html">历史、导入与导出</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">参考</p>
+<ul>
+<li><a href="../docs/settings.html">设置</a></li>
+<li><a href="../docs/shortcuts.html">快捷键</a></li>
+<li><a href="../docs/data.html" class="on" aria-current="page">数据与兼容</a></li>
+<li><a href="../docs/install.html">安装、升级与卸载</a></li>
+<li><a href="../docs/faq.html">常见问题</a></li>
+</ul></div>
+</aside>
+    <div class="docs-main">
+      <p class="crumbs"><a href="../manual.html">使用手册</a> / 数据与兼容</p>
+<header class="docs-head">
+        <h1>数据与兼容</h1>
+        <p class="lead">所有数据都在本机一个 SQLite 文件里；没有账号、云同步和遥测。</p>
+      </header>
+
+      <section id="paths">
+        <h2>默认数据库路径</h2>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>平台</th><th>路径</th></tr>
+          <tr><td>Windows</td><td><code>%APPDATA%\tinypost\tinypost.db</code></td></tr>
+          <tr><td>Linux</td><td><code>~/.config/tinypost/tinypost.db</code></td></tr>
+        </table></div>
+        <p>设置页「数据 → 数据库文件」会显示当前实际使用的路径。</p>
+      </section>
+
+      <section id="portable">
+        <h2>换数据目录</h2>
+        <p>启动前设置环境变量 <code>TINYPOST_DATA_DIR</code> 指向一个目录，就会把数据库（连同备份、Cookie、环境等全部数据）放到那个目录里，适合便携使用或多套数据隔离。</p>
+        <div class="cmds-block"><code>TINYPOST_DATA_DIR=D:\tinypost-data  TinyPost.WinUI.exe</code></div>
+        <p>不设置时使用上面的默认路径。</p>
+      </section>
+
+      <section id="compat">
+        <h2>与 v0.2.0 兼容</h2>
+        <ul>
+          <li>直接打开 v0.2.0 的 SQLite 数据库（5 张表：<code>request_history</code>、<code>environments</code>、<code>collections</code>、<code>saved_requests</code>、<code>settings</code>），旧库不用迁移。</li>
+          <li>兼容 v0.2.0 的便携备份 JSON，可从「导入」读入其中的集合和环境。</li>
+          <li>Windows 与 Linux 两端的备份、恢复互通：同一份 <code>.db</code> 备份两端都能恢复。</li>
+        </ul>
+      </section>
+
+      <section id="privacy">
+        <h2>离线与隐私</h2>
+        <ul>
+          <li>没有账号、没有云同步、没有遥测，也不做自动更新检查。</li>
+          <li>唯一的外发请求，是你在界面里点击「发送」或「运行」时发往你填写的地址的 HTTP 请求。</li>
+          <li>token、密码、Cookie、客户端证书口令不写入日志；客户端证书口令只留在本次运行的内存里。</li>
+        </ul>
+      </section>
+
+      <section id="migrate">
+        <h2>换机器带走数据</h2>
+        <ol>
+          <li>旧机器左侧「备份」得到一个 <code>.db</code> 备份文件（或者直接拷贝数据库文件）。</li>
+          <li>新机器安装 TinyPost 后，左侧「恢复」选中这个文件；确认覆盖即可。</li>
+          <li>只想搬部分内容：用集合「导出」、环境「导出环境」或「复制 cURL」。</li>
+        </ol>
+      </section>
+<nav class="pager" aria-label="上一页与下一页">
+<a class="prev" href="../docs/shortcuts.html"><span class="dir">上一页</span>快捷键</a>
+<a class="next" href="../docs/install.html"><span class="dir">下一页</span>安装、升级与卸载</a>
+</nav>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <svg class="brand-mark sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span>TinyPost。跑在本机，离线可用。</span>
+    </div>
+    <nav class="foot-nav" aria-label="页脚">
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+      <a href="https://github.com/xyztony999/TinyPost/releases" rel="noopener">Releases</a>
+      <a href="https://github.com/xyztony999/TinyPost/issues" rel="noopener">Issues</a>
+      <a href="https://github.com/xyztony999/TinyPost/blob/master/LICENSE" rel="noopener">MIT</a>
+    </nav>
+  </div>
+</footer>
+<script src="../app.js" defer></script>
+</body>
+</html>

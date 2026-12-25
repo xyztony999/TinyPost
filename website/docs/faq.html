@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>常见问题 — TinyPost 使用手册</title>
+<meta name="description" content="TinyPost 使用手册：快速上手、界面速览、环境变量、鉴权与证书、请求体、集合运行、历史与导入导出、设置、快捷键、数据与兼容、安装与卸载、常见问题。">
+<meta name="theme-color" content="#121816">
+<meta property="og:type" content="article">
+<meta property="og:title" content="常见问题 — TinyPost 使用手册">
+<meta property="og:description" content="TinyPost 使用手册：速览与详细章节。">
+<meta property="og:image" content="../assets/og-image.png">
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../styles.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="../index.html" aria-label="TinyPost 首页">
+      <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span class="brand-name">TinyPost</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a class="nav-sec" href="../index.html">首页</a>
+      <a class="nav-sec" href="../index.html#features">能做什么</a>
+      <a href="../manual.html" aria-current="true">使用手册</a>
+      <a class="nav-dl" href="../index.html#download">下载</a>
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="docs wrap">
+<aside class="docs-side" aria-label="手册目录">
+<div class="group">
+<ul>
+<li><a href="../manual.html" class="top-link">手册速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">开始</p>
+<ul>
+<li><a href="../docs/start.html">快速开始</a></li>
+<li><a href="../docs/interface.html">界面速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">使用</p>
+<ul>
+<li><a href="../docs/environments.html">环境与变量</a></li>
+<li><a href="../docs/auth-tls.html">鉴权与证书</a></li>
+<li><a href="../docs/body.html">请求体</a></li>
+<li><a href="../docs/collection-run.html">集合与集合运行</a></li>
+<li><a href="../docs/history-import.html">历史、导入与导出</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">参考</p>
+<ul>
+<li><a href="../docs/settings.html">设置</a></li>
+<li><a href="../docs/shortcuts.html">快捷键</a></li>
+<li><a href="../docs/data.html">数据与兼容</a></li>
+<li><a href="../docs/install.html">安装、升级与卸载</a></li>
+<li><a href="../docs/faq.html" class="on" aria-current="page">常见问题</a></li>
+</ul></div>
+</aside>
+    <div class="docs-main">
+      <p class="crumbs"><a href="../manual.html">使用手册</a> / 常见问题</p>
+<header class="docs-head">
+        <h1>常见问题</h1>
+        <p class="lead">使用中最常被问到的几件事；没找到可以直接到 GitHub Issues 提问。</p>
+      </header>
+
+      <section id="qa">
+        <h2>问题与解答</h2>
+        <div class="faq">
+          <details open>
+            <summary>数据在哪？换台机器怎么带走？</summary>
+            <p>Windows 在 <code>%APPDATA%\tinypost\tinypost.db</code>，Linux 在 <code>~/.config/tinypost/tinypost.db</code>（设置页「数据」会显示实际路径）。用左侧「备份」得到一个 <code>.db</code> 文件，到新机器上「恢复」；或者直接拷走数据库文件。</p>
+          </details>
+          <details>
+            <summary>断网或内网能用吗？</summary>
+            <p>能。除了你点击「发送」「运行」发往目标地址的请求，应用不访问网络：没有遥测、没有云同步、没有自动更新检查。</p>
+          </details>
+          <details>
+            <summary>报证书错误怎么办？</summary>
+            <p>内网自签环境：在环境编辑器「客户端证书」里配置证书、私钥和 CA。测试环境不得已时，才到「设置」里打开「允许不安全证书」，开启期间顶栏下方会有常驻警示条。详见 <a href="auth-tls.html">鉴权与证书</a>。</p>
+          </details>
+          <details>
+            <summary>变量为什么没有替换？</summary>
+            <p>占位符要写成 <code>{{var}}</code>，并且名字要在<strong>当前激活环境</strong>的变量表里（顶栏下拉看看是不是另一个环境）。未定义的占位符会原样保留。</p>
+          </details>
+          <details>
+            <summary>提取没有生效？</summary>
+            <p>只有响应成功且是 JSON 时才会提取。先在「提取」标签里用「提取试算（当前响应）」核对 JSONPath 是否命中，再检查变量名；写完回当前环境后，后面的请求用 <code>{{变量名}}</code> 取用。</p>
+          </details>
+          <details>
+            <summary>集合运行为什么停在了某一步？</summary>
+            <p>任一步返回非 2xx 或二进制响应，运行会立即停止且不提取。看运行结果面板里那一步的状态码与错误信息；修正后重新运行即可，已完成的步骤和已写回的变量会保留。</p>
+          </details>
+          <details>
+            <summary>能直接打开旧版（v0.2.0）的数据吗？</summary>
+            <p>能。直读 v0.2.0 的 SQLite 5 表数据库与便携备份格式，Windows 与 Linux 两端的备份互通。</p>
+          </details>
+          <details>
+            <summary>卸载会删掉我的数据吗？</summary>
+            <p>不会。卸载只移除程序；数据库文件仍在原位置。要清空请手动删除 <code>tinypost.db</code>。</p>
+          </details>
+          <details>
+            <summary>为什么没有账号、同步或自动更新？</summary>
+            <p>这是刻意的：TinyPost 定位为跑在本机的内网 / 离线工具，所有数据只写本机 SQLite，不需要也不连接任何服务。</p>
+          </details>
+          <details>
+            <summary>Windows 的备份能在 Linux 上用吗？</summary>
+            <p>能。备份是同一个 SQLite 数据库文件，两端通用；界面上的「恢复」直接打开它。</p>
+          </details>
+        </div>
+      </section>
+<nav class="pager" aria-label="上一页与下一页">
+<a class="prev" href="../docs/install.html"><span class="dir">上一页</span>安装、升级与卸载</a>
+</nav>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <svg class="brand-mark sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span>TinyPost。跑在本机，离线可用。</span>
+    </div>
+    <nav class="foot-nav" aria-label="页脚">
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+      <a href="https://github.com/xyztony999/TinyPost/releases" rel="noopener">Releases</a>
+      <a href="https://github.com/xyztony999/TinyPost/issues" rel="noopener">Issues</a>
+      <a href="https://github.com/xyztony999/TinyPost/blob/master/LICENSE" rel="noopener">MIT</a>
+    </nav>
+  </div>
+</footer>
+<script src="../app.js" defer></script>
+</body>
+</html>

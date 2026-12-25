@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>历史、导入与导出 — TinyPost 使用手册</title>
+<meta name="description" content="TinyPost 使用手册：快速上手、界面速览、环境变量、鉴权与证书、请求体、集合运行、历史与导入导出、设置、快捷键、数据与兼容、安装与卸载、常见问题。">
+<meta name="theme-color" content="#121816">
+<meta property="og:type" content="article">
+<meta property="og:title" content="历史、导入与导出 — TinyPost 使用手册">
+<meta property="og:description" content="TinyPost 使用手册：速览与详细章节。">
+<meta property="og:image" content="../assets/og-image.png">
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../styles.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="../index.html" aria-label="TinyPost 首页">
+      <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span class="brand-name">TinyPost</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a class="nav-sec" href="../index.html">首页</a>
+      <a class="nav-sec" href="../index.html#features">能做什么</a>
+      <a href="../manual.html" aria-current="true">使用手册</a>
+      <a class="nav-dl" href="../index.html#download">下载</a>
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="docs wrap">
+<aside class="docs-side" aria-label="手册目录">
+<div class="group">
+<ul>
+<li><a href="../manual.html" class="top-link">手册速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">开始</p>
+<ul>
+<li><a href="../docs/start.html">快速开始</a></li>
+<li><a href="../docs/interface.html">界面速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">使用</p>
+<ul>
+<li><a href="../docs/environments.html">环境与变量</a></li>
+<li><a href="../docs/auth-tls.html">鉴权与证书</a></li>
+<li><a href="../docs/body.html">请求体</a></li>
+<li><a href="../docs/collection-run.html">集合与集合运行</a></li>
+<li><a href="../docs/history-import.html" class="on" aria-current="page">历史、导入与导出</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">参考</p>
+<ul>
+<li><a href="../docs/settings.html">设置</a></li>
+<li><a href="../docs/shortcuts.html">快捷键</a></li>
+<li><a href="../docs/data.html">数据与兼容</a></li>
+<li><a href="../docs/install.html">安装、升级与卸载</a></li>
+<li><a href="../docs/faq.html">常见问题</a></li>
+</ul></div>
+</aside>
+    <div class="docs-main">
+      <p class="crumbs"><a href="../manual.html">使用手册</a> / 历史、导入与导出</p>
+<header class="docs-head">
+        <h1>历史、导入与导出</h1>
+        <p class="lead">每次发送都有记录；已有的请求和环境可以从 Postman、cURL、TinyPost 文件导进来，整库也能一键备份和恢复。</p>
+      </header>
+
+      <section id="history">
+        <h2>历史记录</h2>
+        <ul>
+          <li>每次发送、集合运行的每一步都会自动留一份快照，只追加、不改写。</li>
+          <li>左侧栏「历史」标签按时间倒序排列，可按关键字搜索（「搜索历史」）。</li>
+          <li>「清空」会清空全部历史，需要二次确认。</li>
+          <li>点击一条历史可以回看当时的请求与响应。</li>
+        </ul>
+      </section>
+
+      <section id="import">
+        <h2>导入</h2>
+        <p>左侧栏「导入」选择一个 JSON 文件，支持这几种：</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>文件</th><th>结果</th></tr>
+          <tr><td>Postman Collection v2.1</td><td>导入为新的集合，提示「已导入 N 个请求」。</td></tr>
+          <tr><td>Postman 环境文件</td><td>导入为新环境，提示「已导入环境「名称」」。</td></tr>
+          <tr><td>TinyPost 导出的集合 / 环境 JSON</td><td>分别导入为集合或环境。</td></tr>
+          <tr><td>TinyPost 便携备份（<code>tinypost.backup</code>）</td><td>只导入备份里的集合和环境，不会删除现有数据；完整覆盖请用「恢复」。</td></tr>
+        </table></div>
+        <p>导入 Postman 集合里的变量与提取规则会尽量映射到 TinyPost 的对应字段；导入不会改动已有数据。</p>
+        <h3>导入 cURL</h3>
+        <p>请求区「导入 cURL」打开对话框，粘贴 curl 命令，支持 <code>-X</code>、<code>-H</code>、<code>-d</code>、<code>--data-raw</code>、<code>-F</code> 与反斜杠续行。对话框里 <code>Ctrl + S</code> 导入、<code>Esc</code> 关闭；导入后回填到编辑器，不自动保存请求项，确认无误后自己点「保存」。</p>
+      </section>
+
+      <section id="export">
+        <h2>导出</h2>
+        <ul>
+          <li><strong>复制 cURL</strong>：把当前编辑器里的请求复制成一条 curl 命令。</li>
+          <li><strong>集合「导出」</strong>：导出为 <code>集合名.json</code>（TinyPost 集合格式），可再通过「导入」导回。</li>
+          <li><strong>环境编辑器「导出环境」</strong>：导出为一个环境的 JSON 文件。</li>
+        </ul>
+      </section>
+
+      <section id="backup">
+        <h2>备份与恢复</h2>
+        <p>左侧栏的「备份」和「恢复」针对<strong>整个数据库</strong>：</p>
+        <ul>
+          <li><strong>备份</strong>：把整库保存成一个备份文件，默认文件名 <code>tinypost-backup-年-月-日-时-分-秒.db</code>。它和默认数据库文件一样是 SQLite 文件，可以直接拷走。</li>
+          <li><strong>恢复</strong>：用备份覆盖当前全部本地数据（集合、环境、历史、设置），不能撤销；执行前会确认，确认后再选备份文件。</li>
+        </ul>
+        <p>设置页的「备份数据库…」「恢复数据库…」做的是同一件事。</p>
+      </section>
+<nav class="pager" aria-label="上一页与下一页">
+<a class="prev" href="../docs/collection-run.html"><span class="dir">上一页</span>集合与集合运行</a>
+<a class="next" href="../docs/settings.html"><span class="dir">下一页</span>设置</a>
+</nav>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <svg class="brand-mark sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span>TinyPost。跑在本机，离线可用。</span>
+    </div>
+    <nav class="foot-nav" aria-label="页脚">
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+      <a href="https://github.com/xyztony999/TinyPost/releases" rel="noopener">Releases</a>
+      <a href="https://github.com/xyztony999/TinyPost/issues" rel="noopener">Issues</a>
+      <a href="https://github.com/xyztony999/TinyPost/blob/master/LICENSE" rel="noopener">MIT</a>
+    </nav>
+  </div>
+</footer>
+<script src="../app.js" defer></script>
+</body>
+</html>

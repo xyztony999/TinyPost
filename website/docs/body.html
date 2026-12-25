@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>请求体 — TinyPost 使用手册</title>
+<meta name="description" content="TinyPost 使用手册：快速上手、界面速览、环境变量、鉴权与证书、请求体、集合运行、历史与导入导出、设置、快捷键、数据与兼容、安装与卸载、常见问题。">
+<meta name="theme-color" content="#121816">
+<meta property="og:type" content="article">
+<meta property="og:title" content="请求体 — TinyPost 使用手册">
+<meta property="og:description" content="TinyPost 使用手册：速览与详细章节。">
+<meta property="og:image" content="../assets/og-image.png">
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../styles.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="../index.html" aria-label="TinyPost 首页">
+      <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span class="brand-name">TinyPost</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a class="nav-sec" href="../index.html">首页</a>
+      <a class="nav-sec" href="../index.html#features">能做什么</a>
+      <a href="../manual.html" aria-current="true">使用手册</a>
+      <a class="nav-dl" href="../index.html#download">下载</a>
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="docs wrap">
+<aside class="docs-side" aria-label="手册目录">
+<div class="group">
+<ul>
+<li><a href="../manual.html" class="top-link">手册速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">开始</p>
+<ul>
+<li><a href="../docs/start.html">快速开始</a></li>
+<li><a href="../docs/interface.html">界面速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">使用</p>
+<ul>
+<li><a href="../docs/environments.html">环境与变量</a></li>
+<li><a href="../docs/auth-tls.html">鉴权与证书</a></li>
+<li><a href="../docs/body.html" class="on" aria-current="page">请求体</a></li>
+<li><a href="../docs/collection-run.html">集合与集合运行</a></li>
+<li><a href="../docs/history-import.html">历史、导入与导出</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">参考</p>
+<ul>
+<li><a href="../docs/settings.html">设置</a></li>
+<li><a href="../docs/shortcuts.html">快捷键</a></li>
+<li><a href="../docs/data.html">数据与兼容</a></li>
+<li><a href="../docs/install.html">安装、升级与卸载</a></li>
+<li><a href="../docs/faq.html">常见问题</a></li>
+</ul></div>
+</aside>
+    <div class="docs-main">
+      <p class="crumbs"><a href="../manual.html">使用手册</a> / 请求体</p>
+<header class="docs-head">
+        <h1>请求体</h1>
+        <p class="lead">Body 标签用「模式」决定请求体怎么编码：raw、form-data、urlencoded。</p>
+      </header>
+
+      <section id="modes">
+        <h2>三种模式</h2>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>模式</th><th>发送什么</th><th>Content-Type</th></tr>
+          <tr><td><code>raw</code></td><td>一段原文，支持 <code>{{var}}</code>。</td><td>由你在 Headers 里自己写。</td></tr>
+          <tr><td><code>form-data</code></td><td>一组字段，每行是「文本」或「文件」；值支持 <code>{{var}}</code>。</td><td>multipart/form-data（可给文件字段单独指定 Content-Type）。</td></tr>
+          <tr><td><code>urlencoded</code></td><td>一组字段名 / 值；发送时按 form-urlencoded 编码，并覆盖手写的 Content-Type。</td><td>application/x-www-form-urlencoded。</td></tr>
+        </table></div>
+        <p>GET 与 HEAD 请求不发送请求体（Body 标签里也有这行提示）。</p>
+      </section>
+
+      <section id="details">
+        <h2>各模式的字段</h2>
+        <h3>raw</h3>
+        <p>一个多行原文框，占位「请求体原文，支持 <code>{{var}}</code>」；要发 JSON 时，在 Headers 里加 <code>Content-Type: application/json</code>。</p>
+        <h3>form-data</h3>
+        <ul>
+          <li>每一行可选「文本」或「文件」类型，填字段名与值（或文件路径，可「选择文件」）。</li>
+          <li>文件字段可单独填「文件名」与「Content-Type」。</li>
+          <li>文件只保存本机路径，不会把文件内容写入数据库。</li>
+        </ul>
+        <h3>urlencoded</h3>
+        <ul>
+          <li>每行字段名 / 值（可用 <code>{{var}}</code>）。</li>
+          <li>发送时按 <code>application/x-www-form-urlencoded</code> 编码，并覆盖手写的 Content-Type。</li>
+        </ul>
+      </section>
+<nav class="pager" aria-label="上一页与下一页">
+<a class="prev" href="../docs/auth-tls.html"><span class="dir">上一页</span>鉴权与证书</a>
+<a class="next" href="../docs/collection-run.html"><span class="dir">下一页</span>集合与集合运行</a>
+</nav>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <svg class="brand-mark sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span>TinyPost。跑在本机，离线可用。</span>
+    </div>
+    <nav class="foot-nav" aria-label="页脚">
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+      <a href="https://github.com/xyztony999/TinyPost/releases" rel="noopener">Releases</a>
+      <a href="https://github.com/xyztony999/TinyPost/issues" rel="noopener">Issues</a>
+      <a href="https://github.com/xyztony999/TinyPost/blob/master/LICENSE" rel="noopener">MIT</a>
+    </nav>
+  </div>
+</footer>
+<script src="../app.js" defer></script>
+</body>
+</html>

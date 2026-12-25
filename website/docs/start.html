@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>快速开始 — TinyPost 使用手册</title>
+<meta name="description" content="TinyPost 使用手册：快速上手、界面速览、环境变量、鉴权与证书、请求体、集合运行、历史与导入导出、设置、快捷键、数据与兼容、安装与卸载、常见问题。">
+<meta name="theme-color" content="#121816">
+<meta property="og:type" content="article">
+<meta property="og:title" content="快速开始 — TinyPost 使用手册">
+<meta property="og:description" content="TinyPost 使用手册：速览与详细章节。">
+<meta property="og:image" content="../assets/og-image.png">
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../styles.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="../index.html" aria-label="TinyPost 首页">
+      <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span class="brand-name">TinyPost</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a class="nav-sec" href="../index.html">首页</a>
+      <a class="nav-sec" href="../index.html#features">能做什么</a>
+      <a href="../manual.html" aria-current="true">使用手册</a>
+      <a class="nav-dl" href="../index.html#download">下载</a>
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="docs wrap">
+<aside class="docs-side" aria-label="手册目录">
+<div class="group">
+<ul>
+<li><a href="../manual.html" class="top-link">手册速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">开始</p>
+<ul>
+<li><a href="../docs/start.html" class="on" aria-current="page">快速开始</a></li>
+<li><a href="../docs/interface.html">界面速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">使用</p>
+<ul>
+<li><a href="../docs/environments.html">环境与变量</a></li>
+<li><a href="../docs/auth-tls.html">鉴权与证书</a></li>
+<li><a href="../docs/body.html">请求体</a></li>
+<li><a href="../docs/collection-run.html">集合与集合运行</a></li>
+<li><a href="../docs/history-import.html">历史、导入与导出</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">参考</p>
+<ul>
+<li><a href="../docs/settings.html">设置</a></li>
+<li><a href="../docs/shortcuts.html">快捷键</a></li>
+<li><a href="../docs/data.html">数据与兼容</a></li>
+<li><a href="../docs/install.html">安装、升级与卸载</a></li>
+<li><a href="../docs/faq.html">常见问题</a></li>
+</ul></div>
+</aside>
+    <div class="docs-main">
+      <p class="crumbs"><a href="../manual.html">使用手册</a> / 快速开始</p>
+<header class="docs-head">
+        <h1>快速开始</h1>
+        <p class="lead">从打开客户端到发出第一个请求，再把拿到的值用起来。Windows 与 Linux 两端操作一致，文中引号里是界面上的原文。</p>
+      </header>
+
+      <section id="open">
+        <h2>装好并打开</h2>
+        <p>Windows 用安装包或便携包，Linux 用 deb / rpm，命令见 <a href="install.html">安装、升级与卸载</a>。首次启动会建好默认环境「本地 · 激活」，数据就在本机，不需要登录，也不会联网。</p>
+      </section>
+
+      <section id="first">
+        <h2>发送第一个请求</h2>
+        <ol class="steps">
+          <li><div><span class="step-t">确认环境</span><p>顶栏「环境」下拉里选「本地 · 激活」。当前激活环境决定 <code>{{{{var}}}}</code> 从哪取值、Cookie 罐和客户端证书用哪一套。</p></div></li>
+          <li><div><span class="step-t">填两个变量</span><p>点「编辑变量」，在变量表里加两行：<code>baseUrl</code> 填你要调试的服务地址（例如 <code>http://127.0.0.1:8080</code>），<code>token</code> 先留空。</p></div></li>
+          <li><div><span class="step-t">写请求</span><p>方法保持 <code>GET</code>，在地址栏填 <code>{{{{baseUrl}}}}/api/users</code>。地址栏的占位提示是「支持变量，例如 <code>{{{{baseUrl}}}}/api/users</code>」——变量会在发送前替换成当前环境里的值。</p></div></li>
+          <li><div><span class="step-t">发送</span><p>点「发送」，或按 <code>Ctrl + Enter</code>。发送过程中按钮会变成「取消」，可以中途取消。</p></div></li>
+          <li><div><span class="step-t">看响应</span><p>响应区此时显示状态徽标、状态码、状态文本、耗时、大小和最终地址，下面分 Body、Headers、Redirects、Set-Cookie 四页。</p></div></li>
+        </ol>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>变量</th><th>值</th><th>用在哪</th></tr>
+          <tr><td><code>baseUrl</code></td><td><code>http://127.0.0.1:8080</code></td><td>地址栏 <code>{{{{baseUrl}}}}/api/users</code></td></tr>
+          <tr><td><code>token</code></td><td>先留空，之后由登录响应提取写回</td><td>Headers <code>Authorization: Bearer {{{{token}}}}</code></td></tr>
+        </table></div>
+      </section>
+
+      <section id="response">
+        <h2>看懂响应</h2>
+        <ul>
+          <li><strong>状态徽标</strong>按状态段着色：2xx 绿、3xx 蓝、4xx 琥珀、5xx 红；请求失败或没有状态码时是中性色。</li>
+          <li><strong>状态行</strong>会写出状态码、状态文本、耗时、大小和最终地址（跟随重定向后落在哪个地址）。</li>
+          <li><strong>Body</strong> 显示响应正文；<strong>Headers</strong> 列出响应头；<strong>Redirects</strong> 列出每一跳；<strong>Set-Cookie</strong> 列出这次响应带回来的 Cookie。</li>
+          <li><strong>搜索响应</strong> 输入关键字，按 <code>Enter</code> 跳到下一个命中，<code>Shift + Enter</code> 跳到上一个。</li>
+          <li><strong>Raw</strong> 看原始文本；<strong>存文件</strong> 把原始响应保存成本地文件（二进制响应也能另存）。</li>
+          <li>发送失败或超时时，响应区会直接写出原因；「发送中」的状态可以随时取消。</li>
+        </ul>
+      </section>
+
+      <section id="extract">
+        <h2>把一个值留下来</h2>
+        <p>响应是 JSON 时，点响应区的「提取到变量」，在对话框里填 JSONPath 与变量名，点「写入当前环境」：</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>JSONPath</th><th>变量名</th></tr>
+          <tr><td><code>$.data.token</code></td><td><code>token</code></td></tr>
+        </table></div>
+        <p>命中后，<code>token</code> 会写进当前激活环境。下一个请求在 Headers 里加一行 <code>Authorization: Bearer {{{{token}}}}</code>，发送时就会带上新值。只有响应成功且为 JSON 时才会提取。</p>
+        <p>不想每次手动点，也可以在请求区「提取」标签里预先写好 JSONPath 和变量名；里面的「提取试算（当前响应）」能立刻看到当前响应会不会命中。细节见 <a href="environments.html">环境与变量</a>。</p>
+      </section>
+
+      <section id="save-run">
+        <h2>存进集合，按顺序跑</h2>
+        <ol class="steps">
+          <li><div><span class="step-t">保存请求</span><p>点「保存」（编辑已有请求时显示「覆盖保存」）把当前请求放进左侧集合；想另建一条就点「另存为」。</p></div></li>
+          <li><div><span class="step-t">勾选参与运行</span><p>在左侧集合里给要参与运行的请求勾上「参与运行」。登录、取用户这类前后依赖的请求就靠这个顺序串起来。</p></div></li>
+          <li><div><span class="step-t">运行</span><p>点集合上的「运行」。每一步完成后会按该请求「提取」标签的 JSONPath 写回环境，后续步骤直接用 <code>{{{{var}}}}</code>；任一步非 2xx 或返回二进制响应就停下。</p></div></li>
+        </ol>
+        <p>完整规则见 <a href="collection-run.html">集合与集合运行</a>。</p>
+      </section>
+<nav class="pager" aria-label="上一页与下一页">
+<a class="prev" href="../manual.html"><span class="dir">上一页</span>手册速览</a>
+<a class="next" href="../docs/interface.html"><span class="dir">下一页</span>界面速览</a>
+</nav>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <svg class="brand-mark sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span>TinyPost。跑在本机，离线可用。</span>
+    </div>
+    <nav class="foot-nav" aria-label="页脚">
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+      <a href="https://github.com/xyztony999/TinyPost/releases" rel="noopener">Releases</a>
+      <a href="https://github.com/xyztony999/TinyPost/issues" rel="noopener">Issues</a>
+      <a href="https://github.com/xyztony999/TinyPost/blob/master/LICENSE" rel="noopener">MIT</a>
+    </nav>
+  </div>
+</footer>
+<script src="../app.js" defer></script>
+</body>
+</html>

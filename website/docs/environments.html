@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>环境与变量 — TinyPost 使用手册</title>
+<meta name="description" content="TinyPost 使用手册：快速上手、界面速览、环境变量、鉴权与证书、请求体、集合运行、历史与导入导出、设置、快捷键、数据与兼容、安装与卸载、常见问题。">
+<meta name="theme-color" content="#121816">
+<meta property="og:type" content="article">
+<meta property="og:title" content="环境与变量 — TinyPost 使用手册">
+<meta property="og:description" content="TinyPost 使用手册：速览与详细章节。">
+<meta property="og:image" content="../assets/og-image.png">
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../styles.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="../index.html" aria-label="TinyPost 首页">
+      <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span class="brand-name">TinyPost</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a class="nav-sec" href="../index.html">首页</a>
+      <a class="nav-sec" href="../index.html#features">能做什么</a>
+      <a href="../manual.html" aria-current="true">使用手册</a>
+      <a class="nav-dl" href="../index.html#download">下载</a>
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="docs wrap">
+<aside class="docs-side" aria-label="手册目录">
+<div class="group">
+<ul>
+<li><a href="../manual.html" class="top-link">手册速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">开始</p>
+<ul>
+<li><a href="../docs/start.html">快速开始</a></li>
+<li><a href="../docs/interface.html">界面速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">使用</p>
+<ul>
+<li><a href="../docs/environments.html" class="on" aria-current="page">环境与变量</a></li>
+<li><a href="../docs/auth-tls.html">鉴权与证书</a></li>
+<li><a href="../docs/body.html">请求体</a></li>
+<li><a href="../docs/collection-run.html">集合与集合运行</a></li>
+<li><a href="../docs/history-import.html">历史、导入与导出</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">参考</p>
+<ul>
+<li><a href="../docs/settings.html">设置</a></li>
+<li><a href="../docs/shortcuts.html">快捷键</a></li>
+<li><a href="../docs/data.html">数据与兼容</a></li>
+<li><a href="../docs/install.html">安装、升级与卸载</a></li>
+<li><a href="../docs/faq.html">常见问题</a></li>
+</ul></div>
+</aside>
+    <div class="docs-main">
+      <p class="crumbs"><a href="../manual.html">使用手册</a> / 环境与变量</p>
+<header class="docs-head">
+        <h1>环境与变量</h1>
+        <p class="lead">环境把「变量、Cookie 罐、客户端证书」放在一起，发送请求前用当前激活环境把 {{var}} 替换成值。</p>
+      </header>
+
+      <section id="vars">
+        <h2>变量写法</h2>
+        <p>用双层花括号写占位符：<code>{{var}}</code>。发送前会替换 URL、Query、Headers、Body 里的占位符，取值来自当前激活环境的变量表；当前环境里没有定义的占位符原样保留。</p>
+        <ul>
+          <li>地址：<code>{{baseUrl}}/api/users?page={{page}}</code></li>
+          <li>Headers：<code>Authorization: Bearer {{token}}</code>，<code>X-API-Key: {{apiKey}}</code></li>
+          <li>Body：原文、urlencoded 与 form-data 的字段值都支持 <code>{{var}}</code></li>
+        </ul>
+      </section>
+
+      <section id="editor">
+        <h2>环境编辑器</h2>
+        <p>顶栏「编辑变量」改当前环境，「新建环境」新建；编辑器里从上到下是名称、变量、Cookie 罐、客户端证书。底部有「删除环境」「导出环境」「保存」「关闭」，快捷键 <code>Ctrl + S</code> 保存、<code>Esc</code> 关闭。</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>部分</th><th>内容</th></tr>
+          <tr><td>名称</td><td>环境下拉里显示的名字，不能为空。</td></tr>
+          <tr><td>变量</td><td>每行 key / value（如 <code>baseUrl</code>），可增删行。</td></tr>
+          <tr><td>Cookie 罐</td><td>每行 name / value / domain / path / 过期毫秒或空 / Secure / HostOnly，见下节。</td></tr>
+          <tr><td>客户端证书</td><td>证书、私钥、CA 的文件路径与口令（仅内存），见「鉴权与证书」。</td></tr>
+          <tr><td>删除环境</td><td>至少保留一个环境；有且仅有一个激活环境。</td></tr>
+          <tr><td>导出环境</td><td>把当前环境导出为 <code>tinypost.environment</code> JSON 文件。</td></tr>
+        </table></div>
+      </section>
+
+      <section id="cookie">
+        <h2>Cookie 罐</h2>
+        <p>每个环境单独一套 Cookie。打开「跟随该环境的 Cookie」后：</p>
+        <ul>
+          <li>响应里的 <code>Set-Cookie</code> 会写入当前环境，下次请求自动带上。</li>
+          <li>请求头里手写的 <code>Cookie</code> 优先于罐里的。</li>
+          <li>域名留空的手工条目不会发送。</li>
+        </ul>
+        <p>手动条目可以填域名、路径、过期时间（毫秒或留空）、Secure 与 HostOnly。</p>
+      </section>
+
+      <section id="extract">
+        <h2>提取到变量</h2>
+        <p>两种入口：</p>
+        <ul>
+          <li><strong>响应区「提取到变量」</strong>：对话框里填 JSONPath（如 <code>$.data.token</code>）和变量名，点「写入当前环境」。只有响应成功且是 JSON 时才会写入；<code>Esc</code> 关闭。</li>
+          <li><strong>请求区「提取」标签</strong>：预先写好一组 JSONPath + 变量名（可多行），响应成功且为 JSON 时自动写回当前环境。提示「响应成功且为 JSON 时，按 JSONPath 写入当前环境。例如 $.data.token」。</li>
+        </ul>
+        <p>「提取」标签里的「提取试算（当前响应）」会用当前响应演示 JSONPath 是否能命中，方便先验证路径再写变量名。集合运行时，每一步结束后也会按该请求的提取规则写回环境，供后续步骤使用。</p>
+      </section>
+
+      <section id="example">
+        <h2>例子：登录链的两个变量</h2>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>请求</th><th>变量与提取</th></tr>
+          <tr><td><code>POST {{baseUrl}}/login</code></td><td>Body 或表单里带账号；「提取」标签写 <code>$.token</code> → <code>token</code>；成功后 <code>token</code> 写回当前环境。</td></tr>
+          <tr><td><code>GET {{baseUrl}}/profile</code></td><td>Headers 写 <code>Authorization: Bearer {{token}}</code>；发送时自动换成上一步写入的值。</td></tr>
+        </table></div>
+      </section>
+<nav class="pager" aria-label="上一页与下一页">
+<a class="prev" href="../docs/interface.html"><span class="dir">上一页</span>界面速览</a>
+<a class="next" href="../docs/auth-tls.html"><span class="dir">下一页</span>鉴权与证书</a>
+</nav>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <svg class="brand-mark sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span>TinyPost。跑在本机，离线可用。</span>
+    </div>
+    <nav class="foot-nav" aria-label="页脚">
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+      <a href="https://github.com/xyztony999/TinyPost/releases" rel="noopener">Releases</a>
+      <a href="https://github.com/xyztony999/TinyPost/issues" rel="noopener">Issues</a>
+      <a href="https://github.com/xyztony999/TinyPost/blob/master/LICENSE" rel="noopener">MIT</a>
+    </nav>
+  </div>
+</footer>
+<script src="../app.js" defer></script>
+</body>
+</html>

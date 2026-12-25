@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>快捷键 — TinyPost 使用手册</title>
+<meta name="description" content="TinyPost 使用手册：快速上手、界面速览、环境变量、鉴权与证书、请求体、集合运行、历史与导入导出、设置、快捷键、数据与兼容、安装与卸载、常见问题。">
+<meta name="theme-color" content="#121816">
+<meta property="og:type" content="article">
+<meta property="og:title" content="快捷键 — TinyPost 使用手册">
+<meta property="og:description" content="TinyPost 使用手册：速览与详细章节。">
+<meta property="og:image" content="../assets/og-image.png">
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../styles.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="../index.html" aria-label="TinyPost 首页">
+      <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span class="brand-name">TinyPost</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a class="nav-sec" href="../index.html">首页</a>
+      <a class="nav-sec" href="../index.html#features">能做什么</a>
+      <a href="../manual.html" aria-current="true">使用手册</a>
+      <a class="nav-dl" href="../index.html#download">下载</a>
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="docs wrap">
+<aside class="docs-side" aria-label="手册目录">
+<div class="group">
+<ul>
+<li><a href="../manual.html" class="top-link">手册速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">开始</p>
+<ul>
+<li><a href="../docs/start.html">快速开始</a></li>
+<li><a href="../docs/interface.html">界面速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">使用</p>
+<ul>
+<li><a href="../docs/environments.html">环境与变量</a></li>
+<li><a href="../docs/auth-tls.html">鉴权与证书</a></li>
+<li><a href="../docs/body.html">请求体</a></li>
+<li><a href="../docs/collection-run.html">集合与集合运行</a></li>
+<li><a href="../docs/history-import.html">历史、导入与导出</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">参考</p>
+<ul>
+<li><a href="../docs/settings.html">设置</a></li>
+<li><a href="../docs/shortcuts.html" class="on" aria-current="page">快捷键</a></li>
+<li><a href="../docs/data.html">数据与兼容</a></li>
+<li><a href="../docs/install.html">安装、升级与卸载</a></li>
+<li><a href="../docs/faq.html">常见问题</a></li>
+</ul></div>
+</aside>
+    <div class="docs-main">
+      <p class="crumbs"><a href="../manual.html">使用手册</a> / 快捷键</p>
+<header class="docs-head">
+        <h1>快捷键</h1>
+        <p class="lead">两端一致。同一个键在不同上下文里做最合理的那件事。</p>
+      </header>
+
+      <section id="slip">
+        <h2>速查</h2>
+        <div class="slip">
+  <p class="slip-title">快捷键速查</p>
+  <div class="slip-row"><span class="slip-keys"><span class="kbd">Ctrl</span><span class="kbd">Enter</span></span><span class="slip-desc">发送当前请求</span></div>
+  <div class="slip-row"><span class="slip-keys"><span class="kbd">Ctrl</span><span class="kbd">S</span></span><span class="slip-desc">保存请求或当前对话框内容</span></div>
+  <div class="slip-row"><span class="slip-keys"><span class="kbd">Esc</span></span><span class="slip-desc">关闭对话框，或从设置 / 关于页返回工作台</span></div>
+</div>
+      </section>
+
+      <section id="contexts">
+        <h2>按上下文</h2>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>上下文</th><th>按键</th><th>作用</th></tr>
+          <tr><td>主界面</td><td><code>Ctrl + Enter</code></td><td>发送当前请求（没有打开对话框时）</td></tr>
+          <tr><td>主界面</td><td><code>Ctrl + S</code></td><td>保存当前请求（覆盖保存）</td></tr>
+          <tr><td>主界面</td><td><code>Esc</code></td><td>从设置 / 关于页返回工作台</td></tr>
+          <tr><td>环境编辑器</td><td><code>Ctrl + S</code></td><td>保存环境</td></tr>
+          <tr><td>环境编辑器</td><td><code>Esc</code></td><td>关闭对话框</td></tr>
+          <tr><td>导入 cURL</td><td><code>Ctrl + S</code></td><td>导入</td></tr>
+          <tr><td>导入 cURL</td><td><code>Esc</code></td><td>关闭对话框</td></tr>
+          <tr><td>提取到变量</td><td><code>Esc</code></td><td>关闭对话框</td></tr>
+          <tr><td>响应搜索框</td><td><code>Enter</code></td><td>跳到下一个命中</td></tr>
+          <tr><td>响应搜索框</td><td><code>Shift + Enter</code></td><td>跳到上一个命中</td></tr>
+          <tr><td>设置页输入框</td><td><code>Enter</code></td><td>确认输入的超时秒数</td></tr>
+          <tr><td>任意界面</td><td><code>Tab</code></td><td>顺序移动焦点；焦点环始终可见</td></tr>
+        </table></div>
+        <p>环境编辑器里，对话框底部也写着「Ctrl + S 保存 · Esc 关闭」；导入 cURL 对话框写着「Ctrl + S 导入 · Esc 关闭」。</p>
+      </section>
+<nav class="pager" aria-label="上一页与下一页">
+<a class="prev" href="../docs/settings.html"><span class="dir">上一页</span>设置</a>
+<a class="next" href="../docs/data.html"><span class="dir">下一页</span>数据与兼容</a>
+</nav>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <svg class="brand-mark sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span>TinyPost。跑在本机，离线可用。</span>
+    </div>
+    <nav class="foot-nav" aria-label="页脚">
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+      <a href="https://github.com/xyztony999/TinyPost/releases" rel="noopener">Releases</a>
+      <a href="https://github.com/xyztony999/TinyPost/issues" rel="noopener">Issues</a>
+      <a href="https://github.com/xyztony999/TinyPost/blob/master/LICENSE" rel="noopener">MIT</a>
+    </nav>
+  </div>
+</footer>
+<script src="../app.js" defer></script>
+</body>
+</html>

@@ -596,7 +596,7 @@
                             <Button Content="备份数据库…" Command="{Binding BackupCommand}" Classes="ghost" />
                             <Button Content="恢复数据库…" Command="{Binding RestoreCommand}" Classes="ghost" />
                         </StackPanel>
-                        <TextBlock Text="备份会把整库导出为单个 JSON 文件；恢复会用备份覆盖当前数据。" Foreground="{DynamicResource AppMutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                        <TextBlock Text="备份会把整库导出为单个 .db 文件（SQLite 数据库副本）；恢复会用备份覆盖当前数据。" Foreground="{DynamicResource AppMutedBrush}" FontSize="12" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
 

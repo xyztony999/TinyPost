@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TinyPost — 本机运行的 API 调试客户端</title>
+<meta name="description" content="TinyPost 是跑在自己电脑上的 API 调试客户端：Windows 原生 WinUI 3，Linux 原生 Avalonia；离线可用，数据存在本机 SQLite，没有账号、云同步与遥测。">
+<meta name="theme-color" content="#121816">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TinyPost — 本机运行的 API 调试客户端">
+<meta property="og:description" content="把请求寄出去，数据留在本机。">
+<meta property="og:image" content="assets/og-image.png">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" aria-label="TinyPost">
+      <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span class="brand-name">TinyPost</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a class="nav-sec" href="#local">本地优先</a>
+      <a class="nav-sec" href="#features">能做什么</a>
+      <a href="manual.html">使用手册</a>
+      <a class="nav-dl" href="#download">下载</a>
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap" id="top">
+    <h1>把请求寄出去，<br>数据留在本机。</h1>
+    <p class="lead">TinyPost 是跑在自己电脑上的 API 调试客户端。Windows 原生 WinUI 3，Linux 原生 Avalonia；断网、内网都能用。没有账号，没有云同步，没有遥测。</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#download">下载 TinyPost</a>
+      <a class="btn btn-ghost" href="https://github.com/xyztony999/TinyPost" rel="noopener">看源码（MIT）</a>
+    </div>
+    <ul class="hero-meta" aria-label="版本与平台">
+      <li>v0.4.0</li>
+      <li>MIT 许可</li>
+      <li>Windows x64</li>
+      <li>Linux arm64</li>
+      <li>Linux x64</li>
+    </ul>
+  </section>
+
+  <section class="wire" aria-label="本机调度日志示例">
+    <div class="wrap wire-head">
+      <span class="wire-heading">本机调度日志</span>
+      <span class="wire-hint">请求只发往你在地址栏里填的地址</span>
+    </div>
+    <div class="wrap">
+      <ol class="wire-list">
+        <li class="wire-row" style="--i:0">
+          <span class="w-time">22:41:07</span>
+          <span class="w-method m-post">POST</span>
+          <span class="w-path">{{baseUrl}}/login <em class="w-note">提取 token 写回当前环境</em></span>
+          <span class="w-status s-ok">200</span>
+          <span class="w-ms">12 ms</span>
+        </li>
+        <li class="wire-row" style="--i:1">
+          <span class="w-time">22:41:08</span>
+          <span class="w-method m-get">GET</span>
+          <span class="w-path">{{baseUrl}}/profile</span>
+          <span class="w-status s-ok">200</span>
+          <span class="w-ms">8 ms</span>
+        </li>
+        <li class="wire-row" style="--i:2">
+          <span class="w-time">22:41:09</span>
+          <span class="w-method m-patch">PATCH</span>
+          <span class="w-path">{{baseUrl}}/profile/prefs</span>
+          <span class="w-status s-ok">200</span>
+          <span class="w-ms">9 ms</span>
+        </li>
+        <li class="wire-row" style="--i:3">
+          <span class="w-time">22:41:10</span>
+          <span class="w-method m-put">PUT</span>
+          <span class="w-path">{{baseUrl}}/profile/avatar</span>
+          <span class="w-status s-ok">200</span>
+          <span class="w-ms">14 ms</span>
+        </li>
+        <li class="wire-row" style="--i:4">
+          <span class="w-time">22:41:11</span>
+          <span class="w-method m-del">DELETE</span>
+          <span class="w-path">{{baseUrl}}/tmp/7f3a</span>
+          <span class="w-status s-ok">204</span>
+          <span class="w-ms">3 ms</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section wrap" id="local">
+    <div class="sec-grid">
+      <div class="sec-head">
+        <h2>数据不出本机</h2>
+        <p>一个桌面工具该有的样子：装好就能用，不需要联网，也不带任何「回流」。</p>
+      </div>
+      <div class="ledger">
+        <div class="ledger-row">
+          <h3>没有账号</h3>
+          <p>打开就是工作台。没有登录、没有注册，也不连接任何服务器。</p>
+        </div>
+        <div class="ledger-row">
+          <h3>没有遥测</h3>
+          <p>不统计使用、不上报崩溃。源码在 GitHub 上，MIT 许可，随时可查。</p>
+        </div>
+        <div class="ledger-row">
+          <h3>数据是一个文件</h3>
+          <p>集合、环境、历史都写在本机 SQLite：<code>%APPDATA%\tinypost\tinypost.db</code>（Windows）或 <code>~/.config/tinypost/tinypost.db</code>（Linux）。可导出便携备份，换台机器接着用。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="features">
+    <div class="sec-head sec-head-wide">
+      <h2>能做什么</h2>
+      <p>桌面 API 调试的日常：发请求、看响应、提变量、按集合跑登录链，再原样带走。</p>
+    </div>
+    <div class="ledger ledger-two">
+      <div class="ledger-row">
+        <h3>发送请求</h3>
+        <p>GET、POST、PUT、PATCH、DELETE；Query、Headers、Body（原文、form-data、urlencoded），变量在发送前渲染。</p>
+      </div>
+      <div class="ledger-row">
+        <h3>鉴权与证书</h3>
+        <p>Bearer、Basic、API Key；TLS 客户端证书；允许不安全证书默认关闭，开启时界面常驻警示条。</p>
+      </div>
+      <div class="ledger-row">
+        <h3>环境变量</h3>
+        <p><code>{{var}}</code> 占位符；JSONPath 从响应里提取并写回当前环境；Cookie 罐按环境隔离。</p>
+      </div>
+      <div class="ledger-row">
+        <h3>集合运行</h3>
+        <p>集合收纳请求，按顺序回放整条登录链；任一步非 2xx 或二进制响应即停，已提取的变量保留。</p>
+      </div>
+      <div class="ledger-row">
+        <h3>历史记录</h3>
+        <p>每次发送自动留一份快照，按时间倒序查看；只追加，不改写。</p>
+      </div>
+      <div class="ledger-row">
+        <h3>导入导出</h3>
+        <p>Postman Collection v2.1 与 cURL 导入导出；便携备份单文件导出、恢复。</p>
+      </div>
+      <div class="ledger-row">
+        <h3>明暗主题</h3>
+        <p>跟随系统的浅色、深色主题；键盘可达，尊重系统「减少动态效果」。</p>
+      </div>
+      <div class="ledger-row">
+        <h3>双端等价</h3>
+        <p>Windows WinUI 3 与 Linux Avalonia 共用同一套表现层与 .NET 核心库，行为一致。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="download">
+    <div class="ticket">
+      <aside class="ticket-stub" aria-hidden="true">
+        <svg class="stub-mark" viewBox="0 0 100 100"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+        <span class="stub-label">TinyPost v0.4.0</span>
+        <span class="stub-lic">MIT</span>
+      </aside>
+      <div class="ticket-body">
+        <header class="ticket-head">
+          <h2>取一份</h2>
+          <p>挑你的平台和架构，下载即用。全部版本与 <a href="https://github.com/xyztony999/TinyPost/releases/latest" rel="noopener">SHA256SUMS.txt</a> 在 GitHub Releases。</p>
+        </header>
+        <div class="ticket-cols">
+          <div class="ticket-col">
+            <h3>Windows <span>安装包 / 便携包</span></h3>
+            <a class="tbtn tbtn-solid" href="https://github.com/xyztony999/TinyPost/releases/download/v0.4.0/TinyPost-0.4.0-win-x64-setup.exe" download>
+              <span class="tbtn-main"><span class="tbtn-name">下载安装包</span><span class="tbtn-file">TinyPost-0.4.0-win-x64-setup.exe</span></span>
+              <span class="tbtn-size">59 MB</span>
+            </a>
+            <a class="tbtn" href="https://github.com/xyztony999/TinyPost/releases/download/v0.4.0/TinyPost-0.4.0-win-x64-portable.zip" download>
+              <span class="tbtn-main"><span class="tbtn-name">下载便携包</span><span class="tbtn-file">TinyPost-0.4.0-win-x64-portable.zip</span></span>
+              <span class="tbtn-size">83 MB</span>
+            </a>
+            <p class="tnote">安装包为当前用户安装，不需要管理员权限；便携包解压后运行 TinyPost\TinyPost.WinUI.exe。</p>
+          </div>
+          <div class="ticket-col">
+            <h3>Linux <span>deb / rpm</span></h3>
+            <div class="cmds">
+              <div class="cmd"><code>sudo dpkg -i tinypost_0.4.0_arm64.deb</code><button type="button" class="copy" data-copy="sudo dpkg -i tinypost_0.4.0_arm64.deb">复制</button></div>
+              <div class="cmd"><code>sudo dpkg -i tinypost_0.4.0_amd64.deb</code><button type="button" class="copy" data-copy="sudo dpkg -i tinypost_0.4.0_amd64.deb">复制</button></div>
+              <div class="cmd"><code>sudo rpm -ivh tinypost-0.4.0-1.aarch64.rpm</code><button type="button" class="copy" data-copy="sudo rpm -ivh tinypost-0.4.0-1.aarch64.rpm">复制</button></div>
+              <div class="cmd"><code>sudo rpm -ivh tinypost-0.4.0-1.x86_64.rpm</code><button type="button" class="copy" data-copy="sudo rpm -ivh tinypost-0.4.0-1.x86_64.rpm">复制</button></div>
+            </div>
+            <p class="tnote">arm64 / aarch64 用于银河麒麟桌面 V10 SP3；amd64 / x86_64 用于通用 Linux。</p>
+          </div>
+        </div>
+        <footer class="ticket-foot">
+          <span>第一次用？<a href="manual.html">看使用手册</a>。从 v0.2.0 升级：原来的数据库直接打开，不用迁移。</span>
+          <span class="mono">SHA256SUMS.txt</span>
+        </footer>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <svg class="brand-mark sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span>TinyPost。跑在本机，离线可用。</span>
+    </div>
+    <nav class="foot-nav" aria-label="页脚">
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+      <a href="https://github.com/xyztony999/TinyPost/releases" rel="noopener">Releases</a>
+      <a href="https://github.com/xyztony999/TinyPost/issues" rel="noopener">Issues</a>
+      <a href="https://github.com/xyztony999/TinyPost/blob/master/LICENSE" rel="noopener">MIT</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

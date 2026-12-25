@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>界面速览 — TinyPost 使用手册</title>
+<meta name="description" content="TinyPost 使用手册：快速上手、界面速览、环境变量、鉴权与证书、请求体、集合运行、历史与导入导出、设置、快捷键、数据与兼容、安装与卸载、常见问题。">
+<meta name="theme-color" content="#121816">
+<meta property="og:type" content="article">
+<meta property="og:title" content="界面速览 — TinyPost 使用手册">
+<meta property="og:description" content="TinyPost 使用手册：速览与详细章节。">
+<meta property="og:image" content="../assets/og-image.png">
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../styles.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="../index.html" aria-label="TinyPost 首页">
+      <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span class="brand-name">TinyPost</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a class="nav-sec" href="../index.html">首页</a>
+      <a class="nav-sec" href="../index.html#features">能做什么</a>
+      <a href="../manual.html" aria-current="true">使用手册</a>
+      <a class="nav-dl" href="../index.html#download">下载</a>
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="docs wrap">
+<aside class="docs-side" aria-label="手册目录">
+<div class="group">
+<ul>
+<li><a href="../manual.html" class="top-link">手册速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">开始</p>
+<ul>
+<li><a href="../docs/start.html">快速开始</a></li>
+<li><a href="../docs/interface.html" class="on" aria-current="page">界面速览</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">使用</p>
+<ul>
+<li><a href="../docs/environments.html">环境与变量</a></li>
+<li><a href="../docs/auth-tls.html">鉴权与证书</a></li>
+<li><a href="../docs/body.html">请求体</a></li>
+<li><a href="../docs/collection-run.html">集合与集合运行</a></li>
+<li><a href="../docs/history-import.html">历史、导入与导出</a></li>
+</ul></div>
+<div class="group">
+<p class="group-t">参考</p>
+<ul>
+<li><a href="../docs/settings.html">设置</a></li>
+<li><a href="../docs/shortcuts.html">快捷键</a></li>
+<li><a href="../docs/data.html">数据与兼容</a></li>
+<li><a href="../docs/install.html">安装、升级与卸载</a></li>
+<li><a href="../docs/faq.html">常见问题</a></li>
+</ul></div>
+</aside>
+    <div class="docs-main">
+      <p class="crumbs"><a href="../manual.html">使用手册</a> / 界面速览</p>
+<header class="docs-head">
+        <h1>界面速览</h1>
+        <p class="lead">主窗口分五个区域。下面按区域把界面上出现的按钮、标签和提示说清楚，名字都是界面原文。</p>
+      </header>
+
+      <section id="map">
+        <h2>一张图</h2>
+        <div class="wf" role="img" aria-label="TinyPost 主窗口五个区域的示意">
+  <div class="wf-top">
+    <div class="wf-row"><span class="wf-tag">顶栏</span><span>环境 [ 本地 · 激活 ▾ ]</span><span>编辑变量</span><span>新建环境</span><span class="wf-sp">设置　关于</span></div>
+    <div class="wf-row"><span>环境 TLS: 未配置 · 超时 60 秒 · 跟随重定向 开 · 允许不安全证书 关</span><span>编辑环境 TLS</span></div>
+  </div>
+  <div class="wf-main">
+    <div class="wf-box">
+      <span class="box-t">左侧栏</span>
+      <span class="ln hi">［ 搜索集合或请求 ］</span>
+      <span class="ln">集合 ｜ 历史</span>
+      <span class="ln">▸ 集合名　　运行　导出</span>
+      <span class="ln hi">POST　登录</span>
+      <span class="ln hi">GET　获取用户</span>
+      <span class="ln">新建　导入　备份　恢复</span>
+    </div>
+    <div class="wf-col">
+      <div class="wf-box">
+        <span class="box-t">请求区</span>
+        <span class="ln hi">[ GET ▾ ]　[ {{baseUrl}}/api/users ]　[ 发送 ]</span>
+        <span class="ln">覆盖保存　另存为　复制 cURL　导入 cURL</span>
+        <span class="ln">Auth　Params　Headers　Body　提取</span>
+      </div>
+      <div class="wf-box">
+        <span class="box-t">运行结果</span>
+        <span class="ln">集合运行时出现：每一步的状态、耗时与提取结果，可中止运行</span>
+      </div>
+      <div class="wf-box">
+        <span class="box-t">响应区</span>
+        <span class="ln hi">[ 200 ]　200 OK　41 ms　52 B　最终地址</span>
+        <span class="ln">Raw　存文件　提取到变量　搜索响应</span>
+        <span class="ln">Body　Headers　Redirects　Set-Cookie</span>
+      </div>
+    </div>
+  </div>
+</div>
+      </section>
+
+      <section id="topbar">
+        <h2>顶栏</h2>
+        <ul>
+          <li><strong>环境下拉</strong>：切换当前激活环境，立即生效；同一时刻只有一个激活环境。</li>
+          <li><strong>编辑变量</strong>：打开当前环境的编辑器（变量、Cookie 罐、客户端证书）。</li>
+          <li><strong>新建环境</strong>：新建一个空环境。</li>
+          <li><strong>设置 / 关于</strong>：进入设置页或关于页，<code>Esc</code> 返回工作台。</li>
+          <li><strong>状态摘要</strong>：顶栏下面一行显示当前环境的 TLS 配置、超时、跟随重定向、允许不安全证书的状态；末尾的「编辑环境 TLS」直接打开当前环境的 TLS 设置。</li>
+        </ul>
+      </section>
+
+      <section id="sidebar">
+        <h2>左侧栏</h2>
+        <p>顶部是搜索框（占位随标签变化：「搜索集合或请求」/「搜索历史」），下面是「集合」「历史」两个标签。</p>
+        <h3>集合标签</h3>
+        <ul>
+          <li>集合操作：<strong>新建、导入、备份、恢复、运行、导出、重命名、删除</strong>。</li>
+          <li>集合下每个请求项显示方法标签、名称和地址；可拖拽排序，可 <strong>重命名、复制、删除</strong>，右侧勾选框是 <strong>参与运行</strong>。</li>
+          <li>空态：「还没有集合。可新建，或导入 Postman / TinyPost JSON。」「集合里还没有请求。填写请求后点『保存』加入当前集合。」</li>
+        </ul>
+        <h3>历史标签</h3>
+        <ul>
+          <li>每次发送、集合运行的每一步都会留下一条快照，按时间倒序排列；可搜索，可 <strong>清空</strong>（需要确认）。</li>
+          <li>空态：「暂无历史。发送请求后会自动留档。」</li>
+        </ul>
+      </section>
+
+      <section id="request">
+        <h2>请求区</h2>
+        <ul>
+          <li><strong>方法下拉</strong>：GET、POST、PUT、PATCH、DELETE、HEAD、OPTIONS。</li>
+          <li><strong>地址栏</strong>：支持变量，例如 <code>{{baseUrl}}/api/users</code>；旁边显示当前请求的摘要。</li>
+          <li><strong>发送 / 取消</strong>：发送当前请求；发送中可取消。</li>
+          <li><strong>保存类</strong>：「保存 / 覆盖保存」「另存为」；「复制 cURL」把当前请求导出成 curl 命令；「导入 cURL」从 curl 命令回填。</li>
+          <li><strong>五个标签</strong>：Auth、Params、Headers、Body、提取。每个标签下的细节见 <a href="auth-tls.html">鉴权与证书</a>、<a href="body.html">请求体</a>、<a href="environments.html">环境与变量</a>。</li>
+          <li>Params 与 Headers 的每一行都有启用勾选框；空 key 的行会被忽略，禁用的行保留但不发送。Params 中启用的参数拼进 URL，含 <code>{{var}}</code> 的片段不编码。</li>
+        </ul>
+      </section>
+
+      <section id="response">
+        <h2>响应区</h2>
+        <ul>
+          <li><strong>状态徽标与状态行</strong>：状态码按 2xx 绿 / 3xx 蓝 / 4xx 琥珀 / 5xx 红着色，状态行含状态文本、耗时、大小、最终地址。</li>
+          <li><strong>操作</strong>：「Raw」看原始文本；「存文件」保存原始响应；「提取到变量」把 JSONPath 写回当前环境。</li>
+          <li><strong>搜索响应</strong>：<code>Enter</code> 下一个，<code>Shift + Enter</code> 上一个。</li>
+          <li><strong>四个分页</strong>：Body、Headers、Redirects、Set-Cookie。</li>
+          <li>没有响应时显示「发送请求后在这里查看响应。」</li>
+        </ul>
+      </section>
+
+      <section id="run">
+        <h2>运行结果</h2>
+        <p>集合运行时出现在请求区与响应区之间：标题「运行结果」，旁边是本次运行的状态与摘要，可「中止运行」或「关闭」。每一步显示方法、名称、状态（待执行 / 发送中 / 成功 / 已停止 / 失败 / 已取消）、状态码、耗时与提取结果（没有提取时显示「该步骤没有提取结果」）。</p>
+      </section>
+
+      <section id="feedback">
+        <h2>提示与对话框</h2>
+        <ul>
+          <li>操作结果（已保存、已复制、已导入等）以底部提示条短暂出现。</li>
+          <li>开启允许不安全证书时，顶栏下方显示常驻警示条。</li>
+          <li>环境编辑器、导入 cURL、提取到变量、确认框都是模态对话框：<code>Esc</code> 关闭，<code>Ctrl + S</code> 执行保存 / 导入等主动作。</li>
+        </ul>
+      </section>
+<nav class="pager" aria-label="上一页与下一页">
+<a class="prev" href="../docs/start.html"><span class="dir">上一页</span>快速开始</a>
+<a class="next" href="../docs/environments.html"><span class="dir">下一页</span>环境与变量</a>
+</nav>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <svg class="brand-mark sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22"/><path d="M32 70 68 30"/></svg>
+      <span>TinyPost。跑在本机，离线可用。</span>
+    </div>
+    <nav class="foot-nav" aria-label="页脚">
+      <a href="https://github.com/xyztony999/TinyPost" rel="noopener">GitHub</a>
+      <a href="https://github.com/xyztony999/TinyPost/releases" rel="noopener">Releases</a>
+      <a href="https://github.com/xyztony999/TinyPost/issues" rel="noopener">Issues</a>
+      <a href="https://github.com/xyztony999/TinyPost/blob/master/LICENSE" rel="noopener">MIT</a>
+    </nav>
+  </div>
+</footer>
+<script src="../app.js" defer></script>
+</body>
+</html>

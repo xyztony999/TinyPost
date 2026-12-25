@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- 官网与使用手册（`website/`，纯静态零外链）：夜间调度台风格首页（下载、特性、数据本机说明）、手册速览页与 12 篇使用文档（快速开始、界面速览、环境与变量、鉴权与证书、请求体、集合与集合运行、历史与导入导出、设置、快捷键、数据与兼容、安装与卸载、常见问题）。
+
+### Fixed
+
+- 设置页数据区的备份提示改为与实现一致的表述：备份导出的是单个 `.db` 文件（SQLite 数据库副本），不再是旧文案里的「单个 JSON 文件」。
+
 ### Removed
 
 - 退役并移除 Electron 老客户端的残留文件：`src/`、`public/`、`resources/`、electron-builder / electron-vite / TypeScript / Vitest 配置、`.vscode/extensions.json` 以及 `package.json` / `package-lock.json`；发布版本号的唯一来源改为 `dotnet/Directory.Build.props` 的 `<Version>`（打包脚本与 Release 工作流同步调整）。
